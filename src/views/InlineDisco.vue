@@ -5,6 +5,7 @@ import { useStoryblok } from '@storyblok/vue'
 import { STORYBLOK_VERSION } from '@/storyblok'
 import { computed } from 'vue'
 import { useLightbox } from '@/composables/useLightbox'
+import { findeThemenbild, parseThemenbilder } from '@/utils/themenbilder'
 
 let story: Awaited<ReturnType<typeof useStoryblok>> | null = null
 try {
@@ -29,6 +30,14 @@ const aktuelleTermine = computed(() => {
     .filter((termin) => new Date(termin.date).getTime() >= jetzt)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 })
+
+// Passt der nächste Termin zu einem Schlagwort (z. B. "Halloween"), dessen Themenbild statt des
+// normalen Plakats zeigen
+const plakat = computed<string | undefined>(
+  () =>
+    findeThemenbild(aktuelleTermine.value[0]?.title, parseThemenbilder(story?.value?.content)) ??
+    story?.value?.content?.image?.filename,
+)
 </script>
 
 <template>
@@ -41,19 +50,19 @@ const aktuelleTermine = computed(() => {
 
     <div class="max-w-[1400px] w-[95%] mx-auto mt-15 px-4 flex flex-col lg:flex-row gap-10 lg:gap-16 items-start">
       <div class="w-full lg:hidden">
-        <img v-if="story?.content.image?.filename" :src="resizeImage(story.content.image.filename, 1000)"
+        <img v-if="plakat" :src="resizeImage(plakat, 1000)"
           alt="Inline Disco"
           class="w-full aspect-[4/3] sm:aspect-[16/9] object-cover rounded-xl shadow-md border-2 border-gray-200 cursor-pointer hover:opacity-90 transition-opacity"
-          @click="openLightbox(story.content.image.filename)" />
+          @click="openLightbox(plakat)" />
         <ImagePlaceholder v-else
           class="w-full aspect-[4/3] sm:aspect-[16/19] rounded-xl shadow-md" />
       </div>
 
       <div class="w-full lg:w-2/5 h-full sticky top-32 hidden lg:block">
-        <img v-if="story?.content.image?.filename" :src="resizeImage(story.content.image.filename, 1000)"
+        <img v-if="plakat" :src="resizeImage(plakat, 1000)"
           alt="Inline Disco"
           class="w-full h-[400px] lg:h-[600px] object-cover rounded-xl shadow-lg border-2 border-gray-200 cursor-pointer hover:opacity-90 transition-opacity"
-          @click="openLightbox(story.content.image.filename)" />
+          @click="openLightbox(plakat)" />
         <ImagePlaceholder v-else
           class="w-full h-[400px] lg:h-[600px] rounded-xl shadow-lg" />
       </div>

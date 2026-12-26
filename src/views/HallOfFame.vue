@@ -4,6 +4,7 @@ import { STORYBLOK_VERSION } from '@/storyblok'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { resizeImage } from '@/utils/methods.ts'
+import { hatInhalt } from '@/utils/richText'
 import HallOfFameModal, { type HallOfFamer } from '@/components/HallOfFameModal.vue'
 
 let story: Awaited<ReturnType<typeof useStoryblok>> | null = null
@@ -17,7 +18,18 @@ const personen = computed(
   () => (story?.value?.content.personen as HallOfFamer[] | undefined) ?? [],
 )
 
-const slugify = (name: string) =>
+// Reihen gleichmäßig füllen (5 → 3 + 2 statt 4 + 1): höchstens 4 pro Reihe.
+const MAX_PRO_REIHE = 4
+const KARTE_PX = 200
+const ABSTAND_PX = 40
+const rasterBreite = computed(() => {
+  const anzahl = personen.value.length
+  const reihen = Math.ceil(anzahl / MAX_PRO_REIHE)
+  const proReihe = Math.ceil(anzahl / Math.max(reihen, 1))
+  return `${proReihe * KARTE_PX + (proReihe - 1) * ABSTAND_PX}px`
+})
+
+const slugify =(name: string) =>
   name
     .toLowerCase()
     .replace(/ä/g, 'ae')
@@ -84,7 +96,8 @@ const step = (dir: 1 | -1) =>
           }}
         </p>
 
-        <div v-if="personen.length" class="flex flex-wrap justify-center gap-10">
+        <div v-if="personen.length" class="flex flex-wrap justify-center gap-10 mx-auto"
+          :style="{ maxWidth: rasterBreite }">
           <button
             v-for="(person, index) in personen"
             :key="person._uid"
@@ -105,9 +118,10 @@ const step = (dir: 1 | -1) =>
                 <img loading="lazy" decoding="async" v-if="person.image?.filename"
                   :src="resizeImage(person.image.filename, 500)" :alt="person.name"
                   class="absolute inset-0 w-full h-full object-cover object-center group-hover:opacity-90 transition-opacity" />
-                <div v-else class="absolute inset-0 flex items-center justify-center">
+                <div v-else
+                  class="absolute inset-0 flex items-center justify-center bg-[#1d4677]">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                    stroke="currentColor" class="w-16 h-16 text-blue-200/30">
+                    stroke="currentColor" class="w-20 h-20 -mt-8 text-white/35">
                     <path stroke-linecap="round" stroke-linejoin="round"
                       d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                   </svg>
@@ -129,7 +143,7 @@ const step = (dir: 1 | -1) =>
                 <p v-if="person.zeitraum" class="text-xs text-blue-200 font-bold">
                   {{ person.zeitraum }}
                 </p>
-                <span
+                <span v-if="hatInhalt(person.wuerdigung)"
                   class="mt-auto pt-2 flex items-center gap-1 text-xs font-bold text-white/80 group-hover:text-white uppercase tracking-wide">
                   Mehr lesen
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"

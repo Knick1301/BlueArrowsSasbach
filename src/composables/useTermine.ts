@@ -3,6 +3,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { STORYBLOK_VERSION } from '@/storyblok'
 import { loadGamesForTeams, type LabeledGame } from '@/composables/useIshd'
 import { ishdTeamsFromStories, isHomeGame, isUpcoming, logoUrl, type TeamStory } from '@/utils/ishd'
+import { findeThemenbild, parseThemenbilder } from '@/utils/themenbilder'
 
 type RawDate = Record<string, string | undefined>
 
@@ -19,23 +20,32 @@ export interface TerminEintrag {
   beschreibung: string
   countdown?: string
   logo?: string
+  themenbild?: string
   to?: RouteLocationRaw
 }
 
 export const KATEGORIE_REIHENFOLGE = ['Heimspiele', 'Inline Disco', 'Burgerista', 'Ferienprogramm']
 
+const ladeInhalt = async (
+  storyblokApi: ReturnType<typeof useStoryblokApi>,
+  slug: string,
+): Promise<Record<string, unknown>> => {
+  try {
+    const { data } = await storyblokApi.get(`cdn/stories/${slug}`, { version: STORYBLOK_VERSION })
+    return data.story.content ?? {}
+  } catch (e) {
+    console.error(`Storyblok-Story "${slug}" konnte nicht geladen werden.`, e)
+    return {}
+  }
+}
+
+const datesAus = (inhalt: Record<string, unknown>): RawDate[] =>
+  (inhalt.dates as RawDate[] | undefined) ?? []
+
 const ladeDates = async (
   storyblokApi: ReturnType<typeof useStoryblokApi>,
   slug: string,
-): Promise<RawDate[]> => {
-  try {
-    const { data } = await storyblokApi.get(`cdn/stories/${slug}`, { version: STORYBLOK_VERSION })
-    return (data.story.content.dates as RawDate[] | undefined) ?? []
-  } catch (e) {
-    console.error(`Storyblok-Story "${slug}" konnte nicht geladen werden.`, e)
-    return []
-  }
-}
+): Promise<RawDate[]> => datesAus(await ladeInhalt(storyblokApi, slug))
 
 const ladeStories = async (
   storyblokApi: ReturnType<typeof useStoryblokApi>,
@@ -170,14 +180,17 @@ const heimspielTermin = ({ game, label, teamPath }: LabeledGame): TerminEintrag 
 
 export const ladeTermine = async (): Promise<TerminEintrag[]> => {
   const storyblokApi = useStoryblokApi()
-  const [discoRaw, burgerRaw, ferienRaw, manuellRaw, stories] = await Promise.all([
-    ladeDates(storyblokApi, 'events/inlinedisco'),
+  const [discoInhalt, burgerRaw, ferienRaw, manuellRaw, stories] = await Promise.all([
+    ladeInhalt(storyblokApi, 'events/inlinedisco'),
     ladeDates(storyblokApi, 'events/burgerista'),
     ladeDates(storyblokApi, 'skating/schuleferien'),
     ladeDates(storyblokApi, 'termine'),
     ladeStories(storyblokApi),
   ])
   const { games: ishdSpiele } = await loadGamesForTeams(ishdTeamsFromStories(stories))
+  const discoRaw = datesAus(discoInhalt)
+  // Themenbilder werden in der Inline-Disco-Story gepflegt, gelten aber für alle Events
+  const themenbilder = parseThemenbilder(discoInhalt)
 
   return [
     ...ishdSpiele.map(heimspielTermin),
@@ -193,5 +206,10 @@ export const ladeTermine = async (): Promise<TerminEintrag[]> => {
     ),
   ]
     .filter((termin): termin is TerminEintrag => termin !== null)
+    .map((termin) =>
+      termin.kategorie === 'Heimspiele'
+        ? termin
+        : { ...termin, themenbild: findeThemenbild(termin.titel, themenbilder) },
+    )
     .sort((a, b) => a.start.getTime() - b.start.getTime())
 }

@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 // Nimmt Laufschul-Anmeldungen entgegen und schickt sie per Mail an den Verein.
 // Auswahlwerte und Prüfregeln entsprechen src/utils/laufschulAnmeldung.ts – dort mitpflegen.
+// Ist das Dashboard (Projekt BASdashboard) eingerichtet, geht die Anmeldung zusätzlich dorthin.
 
 const EMPFAENGER = 'mail@bluearrows.de';
 const ABSENDER = 'mail@bluearrows.de';
 const RATE_DIR = __DIR__ . '/cache';
+// Liegt oberhalb des Website-Ordners. Fehlt die Datei, wird nur die Mail verschickt. Inhalt:
+// <?php return ['dashboard_url' => 'https://…/api/eingang', 'dashboard_secret' => '…'];
+const DASHBOARD_CONFIG = __DIR__ . '/../../bas-config.php';
 const RATE_LIMIT = 5;
 const RATE_WINDOW = 3600;
 const MAX_BODY = 20000;
@@ -174,6 +178,24 @@ function validiere(array $d): array
     return $fehler;
 }
 
+// In eine Rate-Limit-Datei, die seit über einer Stunde nicht geändert wurde, kommen nur noch
+// abgelaufene Zeitpunkte. Löschen, damit keine IP-Hashes dauerhaft liegen bleiben – so steht es
+// in der Datenschutzerklärung.
+function loescheAbgelaufeneRateLimits(): void
+{
+    $dateien = glob(RATE_DIR . '/anmeldung_*.json');
+    if ($dateien === false) {
+        return;
+    }
+    $grenze = time() - RATE_WINDOW;
+    foreach ($dateien as $datei) {
+        $geaendert = @filemtime($datei);
+        if ($geaendert !== false && $geaendert < $grenze) {
+            @unlink($datei);
+        }
+    }
+}
+
 // Höchstens RATE_LIMIT Anmeldungen pro IP und Stunde. Die IP wird nur gehasht gespeichert.
 function rateLimitErreicht(): bool
 {
@@ -264,6 +286,48 @@ function mailText(array $d): string
     return implode("\r\n", $zeilen);
 }
 
+// Die Mail ist da schon verschickt: Fehler nur protokollieren, die Anmeldung gilt trotzdem.
+function sendeAnDashboard(array $d): void
+{
+    if (!is_file(DASHBOARD_CONFIG)) {
+        return;
+    }
+    $config = require DASHBOARD_CONFIG;
+    $url = is_array($config) ? ($config['dashboard_url'] ?? '') : '';
+    $secret = is_array($config) ? ($config['dashboard_secret'] ?? '') : '';
+    if ($url === '' || $secret === '') {
+        error_log('Laufschul-Anmeldung: bas-config.php ist unvollständig.');
+        return;
+    }
+
+    $felder = [
+        'vorname', 'name', 'geschlecht', 'geburtsdatum', 'erziehungsberechtigter', 'telefon',
+        'email', 'wohnort', 'erfahrung', 'leihDetails', 'erwachsenenkurs', 'nachricht',
+    ];
+    $daten = [
+        'eingangId' => bin2hex(random_bytes(16)),
+        'leihausruestung' => liste($d, 'leihausruestung'),
+        'wochentage' => liste($d, 'wochentage'),
+        'warteliste' => istWarteliste($d),
+    ];
+    foreach ($felder as $feld) {
+        $daten[$feld] = text($d, $feld);
+    }
+
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'POST',
+            'header' => "Content-Type: application/json\r\nAuthorization: Bearer $secret",
+            'content' => json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE),
+            'timeout' => 8,
+            'follow_location' => 0,
+        ],
+    ]);
+    if (@file_get_contents($url, false, $context) === false) {
+        error_log('Laufschul-Anmeldung: Weitergabe an das Dashboard fehlgeschlagen.');
+    }
+}
+
 date_default_timezone_set('Europe/Berlin');
 applyCors();
 
@@ -275,6 +339,8 @@ if ($method === 'OPTIONS') {
 if ($method !== 'POST') {
     fail(405, 'Nur POST erlaubt.');
 }
+
+loescheAbgelaufeneRateLimits();
 
 $body = (string) file_get_contents('php://input', false, null, 0, MAX_BODY + 1);
 if (strlen($body) > MAX_BODY) {
@@ -323,5 +389,7 @@ if (!$gesendet) {
     error_log('Laufschul-Anmeldung: mail() fehlgeschlagen.');
     fail(500, 'Die Anmeldung konnte nicht versendet werden.');
 }
+
+sendeAnDashboard($daten);
 
 sendJson(200, ['ok' => true]);

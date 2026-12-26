@@ -34,7 +34,13 @@ const fallbackSections: { title: string; paragraphs: string[][] }[] = [
     title: '2. Hosting und Server-Logfiles',
     paragraphs: [
       [
-        'Diese Website wird bei Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA, gehostet. Beim Aufruf der Website erhebt Vercel automatisch Informationen in sogenannten Server-Logfiles, die dein Browser übermittelt (z. B. IP-Adresse, Datum und Uhrzeit der Anfrage, aufgerufene Seite, verwendeter Browser, Betriebssystem, Referrer-URL). Diese Daten sind aus technischen Gründen für die Auslieferung der Website erforderlich und dienen der Erkennung und Abwehr von Missbrauch. Sie werden nur kurzzeitig gespeichert und anschließend automatisch gelöscht. Vercel liefert die Website über ein weltweites Servernetz aus, eine Übermittlung in die USA ist daher möglich. Vercel ist unter dem EU-US Data Privacy Framework zertifiziert, für das die EU-Kommission ein angemessenes Datenschutzniveau festgestellt hat. Mit Vercel besteht ein Vertrag zur Auftragsverarbeitung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem stabilen und sicheren Betrieb der Website). Weitere Informationen findest du in der Datenschutzerklärung von Vercel.',
+        'Diese Website wird bei der Alfahosting GmbH, Ankerstraße 3b, 06108 Halle (Saale), auf Servern in Deutschland gehostet. Über diese Server laufen auch unser E-Mail-Postfach und die Anmeldungen zur Laufschule.',
+      ],
+      [
+        'Beim Aufruf der Website erhebt der Hoster automatisch Informationen in sogenannten Server-Logfiles, die dein Browser übermittelt (z. B. IP-Adresse, Datum und Uhrzeit der Anfrage, aufgerufene Seite, verwendeter Browser, Betriebssystem, Referrer-URL). Diese Daten sind aus technischen Gründen für die Auslieferung der Website erforderlich und dienen der Erkennung und Abwehr von Missbrauch. Sie werden nur kurzzeitig gespeichert und anschließend automatisch gelöscht.',
+      ],
+      [
+        'Mit Alfahosting besteht ein Vertrag zur Auftragsverarbeitung. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem stabilen und sicheren Betrieb der Website). Weitere Informationen findest du in der Datenschutzerklärung von Alfahosting.',
       ],
     ],
   },
@@ -66,7 +72,16 @@ const fallbackSections: { title: string; paragraphs: string[][] }[] = [
     title: '6. Anmeldung zur Laufschule',
     paragraphs: [
       [
-        'Für die Anmeldung zur Laufschule bieten wir ein Online-Formular auf dieser Website an. Die eingegebenen Daten (Name, Geschlecht und Geburtsdatum des Kindes, Name, Handynummer, E-Mail-Adresse und Wohnort eines Erziehungsberechtigten, Angaben zu Erfahrung, Leihausrüstung, möglichen Trainingstagen sowie freiwillige Anmerkungen) werden verschlüsselt an unseren Server übertragen und von dort per E-Mail an den Verein weitergeleitet. Eine Speicherung in einer Datenbank auf dem Server findet nicht statt. Zum Schutz vor Missbrauch speichern wir für höchstens eine Stunde einen nicht rückrechenbaren Hashwert deiner IP-Adresse zusammen mit dem Zeitpunkt der Anmeldung. Wir verwenden die Angaben ausschließlich zur Organisation der Laufschule und löschen sie, sobald sie dafür nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Durchführung der Anmeldung). Bei Kindern muss die Anmeldung durch einen Erziehungsberechtigten erfolgen.',
+        'Für die Anmeldung zur Laufschule bieten wir auf dieser Website ein Online-Formular an. Dabei erheben wir: Vor- und Nachname, Geschlecht und Geburtsdatum des Kindes, Name, Handynummer, E-Mail-Adresse und Wohnort eines Erziehungsberechtigten, Angaben zur Erfahrung auf Skates, zu benötigter Leihausrüstung (ggf. Schuhgröße), zu möglichen Trainingstagen und zum Interesse an einem Erwachsenenkurs sowie freiwillige Anmerkungen.',
+      ],
+      [
+        'Die Angaben werden verschlüsselt an unseren Server übertragen und von dort per E-Mail an das Postfach des Vereins (mail@bluearrows.de) weitergeleitet. In einer Datenbank auf dem Server werden sie nicht gespeichert. Wir verwenden die Angaben ausschließlich zur Organisation der Laufschule (z. B. Gruppeneinteilung, Leihausrüstung, Rückfragen und gegebenenfalls Warteliste) und geben sie nicht an Dritte weiter. Wir löschen sie, sobald sie dafür nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.',
+      ],
+      [
+        'Zum Schutz vor Missbrauch speichern wir auf dem Server einen Hashwert deiner IP-Adresse (nicht die Adresse selbst) zusammen mit dem Zeitpunkt der Anmeldung. So begrenzen wir die Zahl der Anmeldungen pro Anschluss. Einträge, die älter als eine Stunde sind, werden bei der nächsten Nutzung des Formulars automatisch gelöscht.',
+      ],
+      [
+        'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Durchführung der Anmeldung), für den Missbrauchsschutz Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einem sicheren Betrieb des Formulars). Bei Kindern muss die Anmeldung durch einen Erziehungsberechtigten erfolgen.',
       ],
     ],
   },
@@ -74,7 +89,10 @@ const fallbackSections: { title: string; paragraphs: string[][] }[] = [
     title: '7. Cookies und Speicherung im Browser',
     paragraphs: [
       [
-        'Diese Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. Nur in einem Fall legt sie kurzzeitig einen Eintrag im Sitzungsspeicher (sessionStorage) deines Browsers ab: Wurde die Website während deines Besuchs aktualisiert, merkt sie sich, dass eine Seite bereits einmal neu geladen wurde, damit sie nicht wiederholt neu lädt. Der Eintrag enthält keine personenbezogenen Daten und wird beim Schließen des Browser-Tabs gelöscht. Diese Speicherung ist technisch erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).',
+        'Diese Website setzt keine Cookies und verwendet keine Analyse- oder Tracking-Dienste. In zwei Fällen legt sie kurzzeitig einen Eintrag im Sitzungsspeicher (sessionStorage) deines Browsers ab: Öffnest du aus der News-Übersicht einen Artikel, merkt sie sich, wie weit du gescrollt und welche Jahrgänge du aufgeklappt hattest, damit du beim Zurückgehen wieder an derselben Stelle landest. Und wurde die Website während deines Besuchs aktualisiert, merkt sie sich, dass eine Seite bereits einmal neu geladen wurde, damit sie nicht wiederholt neu lädt.',
+      ],
+      [
+        'Die Einträge enthalten keine personenbezogenen Daten, werden nicht an uns übertragen und beim Schließen des Browser-Tabs gelöscht. Diese Speicherung ist für die von dir genutzten Funktionen erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).',
       ],
     ],
   },

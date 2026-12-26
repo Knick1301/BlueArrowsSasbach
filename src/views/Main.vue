@@ -356,11 +356,39 @@ const spieleBreakpoints = computed(() => {
 
 <style scoped>
 .mainPicture {
-  background-image:
-    linear-gradient(to right, rgba(2, 23, 49, 0.95) 30%, rgba(14, 112, 231, 0) 70%),
-    url('/team.webp');
-  background-size: cover;
+  position: relative;
+  isolation: isolate;
+  background-color: rgb(2, 23, 49);
   color: rgb(3, 38, 80);
+}
+
+/* Foto und Verlauf auf eigenen Ebenen unter der Überschrift. Das Foto ist links per
+   Spiegelung verlängert, damit die Spieler weiter rechts stehen. */
+.mainPicture::before,
+.mainPicture::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.mainPicture::before {
+  inset: 0;
+  background: url('/team-4k.webp') center 8% / cover no-repeat;
+}
+
+.mainPicture::after {
+  inset: 0;
+  /* Gleiche Deckkraft wie bisher, aber mit Zwischenstufen für einen fließenden Übergang */
+  background: linear-gradient(
+    to right,
+    rgba(2, 23, 49, 0.95) 28%,
+    rgba(2, 23, 49, 0.88) 34%,
+    rgba(2, 23, 49, 0.7) 40%,
+    rgba(2, 23, 49, 0.45) 46%,
+    rgba(2, 23, 49, 0.22) 52%,
+    rgba(2, 23, 49, 0.07) 57%,
+    rgba(2, 23, 49, 0) 62%
+  );
 }
 
 :deep(.swiper-button-next),

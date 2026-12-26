@@ -45,7 +45,7 @@ interface PlayerBlok {
   _uid: string
   component: 'player'
   name: string
-  position: 'goalie' | 'defender' | 'forward'
+  position?: 'goalie' | 'defender' | 'forward' | 'feldspieler' | ''
   nummer: number | string
   role?: string
   bild: {
@@ -98,16 +98,29 @@ const lastGame = computed(
 
 const { open: openLightbox } = useLightbox()
 
-const goalies = computed(() => allPlayers.value.filter((player) => player.position === 'goalie'))
-const defenders = computed(() =>
-  allPlayers.value.filter((player) => player.position === 'defender'),
+// Bambini haben keine festen Positionen und laufen als „Feldspieler“. Wer ohne oder mit
+// unbekannter Position eingetragen ist, landet ebenfalls dort, damit niemand verschwindet.
+const FESTE_POSITIONEN = ['goalie', 'defender', 'forward']
+const kaderGruppen = computed(() =>
+  [
+    { titel: 'Torhüter', spieler: allPlayers.value.filter((p) => p.position === 'goalie') },
+    { titel: 'Verteidigung', spieler: allPlayers.value.filter((p) => p.position === 'defender') },
+    { titel: 'Sturm', spieler: allPlayers.value.filter((p) => p.position === 'forward') },
+    {
+      titel: 'Feldspieler',
+      spieler: allPlayers.value.filter((p) => !FESTE_POSITIONEN.includes(p.position ?? '')),
+    },
+  ].filter((gruppe) => gruppe.spieler.length),
 )
-const forwards = computed(() => allPlayers.value.filter((player) => player.position === 'forward'))
 </script>
 
 <template>
   <div v-if="story" v-editable="story" class="min-h-screen mb-15">
-    <div class="w-full py-8 bg-[#032650] text-center px-4 mb-15">
+    <!-- Ohne Liga-Zeile mehr Abstand, damit der Banner so hoch bleibt wie auf den anderen Seiten -->
+    <div
+      class="w-full bg-[#032650] text-center px-4 mb-15"
+      :class="story.content.liga ? 'py-8' : 'py-13'"
+    >
       <h1 class="text-3xl font-black text-white uppercase tracking-wider">
         {{ story.content.title || 'Teamseite' }}
       </h1>
@@ -139,58 +152,18 @@ const forwards = computed(() => allPlayers.value.filter((player) => player.posit
         </h2>
 
         <div class="space-y-8">
-          <div v-if="goalies.length">
+          <div v-for="gruppe in kaderGruppen" :key="gruppe.titel">
             <h3
               class="font-bold text-[#032650] uppercase tracking-wider text-sm border-b-3 inline-block pb-1 mb-4"
             >
-              Torhüter
+              {{ gruppe.titel }}
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               <PlayerCard
-                v-for="player in goalies"
+                v-for="player in gruppe.spieler"
                 :key="player._uid"
                 :name="player.name"
-                :position="player.position"
-                :nummer="player.nummer"
-                :role="player.role"
-                :bild="player.bild?.filename"
-                :blok="player"
-              />
-            </div>
-          </div>
-
-          <div v-if="defenders.length">
-            <h3
-              class="font-bold text-[#032650] uppercase tracking-wider text-sm border-b-3 inline-block pb-1 mb-4"
-            >
-              Verteidigung
-            </h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              <PlayerCard
-                v-for="player in defenders"
-                :key="player._uid"
-                :name="player.name"
-                :position="player.position"
-                :nummer="player.nummer"
-                :role="player.role"
-                :bild="player.bild?.filename"
-                :blok="player"
-              />
-            </div>
-          </div>
-
-          <div v-if="forwards.length">
-            <h3
-              class="font-bold text-[#032650] uppercase tracking-wider text-sm border-b-3 inline-block pb-1 mb-4"
-            >
-              Sturm
-            </h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              <PlayerCard
-                v-for="player in forwards"
-                :key="player._uid"
-                :name="player.name"
-                :position="player.position"
+                :position="player.position ?? ''"
                 :nummer="player.nummer"
                 :role="player.role"
                 :bild="player.bild?.filename"

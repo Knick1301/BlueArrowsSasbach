@@ -69,6 +69,7 @@ public/api/ishd.php  ISHD-Proxy für den PHP-Webhoster, mit Datei-Cache in publi
 
 - Formular `src/views/LaufschulAnmeldung.vue` (`/skating/laufschule/anmeldung`) schickt JSON per POST an `public/api/anmeldung.php`; das Skript prüft erneut und verschickt per `mail()` an `EMPFAENGER`.
 - Auswahlwerte und Prüfregeln stehen in `src/utils/laufschulAnmeldung.ts` **und** in `anmeldung.php` – immer beide ändern.
+- Liegt oberhalb des Website-Ordners eine `bas-config.php`, gibt das Skript die Anmeldung nach der Mail zusätzlich an das Dashboard (Projekt `BASdashboard`) weiter. Fehler dabei landen nur im Log.
 - Spam-Schutz: Honeypot-Feld `website` und Rate-Limit pro IP (Hash-Dateien in `public/api/cache/`).
 - Im Dev-Server gibt das Vite-Plugin `anmeldungDevApi` Anmeldungen nur in der Konsole aus; auf Vercel gibt es keinen Endpunkt.
 

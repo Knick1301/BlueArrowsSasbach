@@ -10,6 +10,7 @@ import {
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import DecoratedCard from '@/components/DecoratedCard.vue'
+import { resizeImage } from '@/utils/methods.ts'
 
 const SCHRITT = 20
 
@@ -128,9 +129,21 @@ const chipKlasse = (aktiv: boolean) => [
         ]"
       >
         <div
-          class="md:w-2/5 shrink-0 bg-[#032650] text-white flex items-center justify-center gap-6 px-6 py-8"
+          class="relative overflow-hidden md:w-2/5 shrink-0 bg-[#032650] text-white flex items-center justify-center gap-6 px-6 py-8"
+          :class="{ 'min-h-56': hero.themenbild }"
         >
-          <div class="text-center leading-none">
+          <!-- Themenbild (z. B. Halloween) als Hintergrund, abgedunkelt damit das Datum lesbar bleibt -->
+          <template v-if="hero.themenbild">
+            <img
+              :src="resizeImage(hero.themenbild, 900)"
+              alt=""
+              decoding="async"
+              fetchpriority="high"
+              class="absolute inset-0 w-full h-full object-cover"
+            />
+            <div class="absolute inset-0 bg-[#032650]/60"></div>
+          </template>
+          <div class="relative text-center leading-none" style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5)">
             <span class="block text-7xl font-black">{{ hero.tag }}</span>
             <span class="block text-xl font-black uppercase tracking-widest mt-2">
               {{ monatLang(hero.start) }}
@@ -144,7 +157,7 @@ const chipKlasse = (aktiv: boolean) => [
             :src="hero.logo"
             alt=""
             decoding="async"
-            class="w-20 h-20 shrink-0 object-contain bg-white rounded-full p-2"
+            class="relative w-20 h-20 shrink-0 object-contain bg-white rounded-full p-2"
           />
         </div>
 

@@ -39,6 +39,7 @@ const anmeldungDevApi = (): Plugin => ({
 })
 
 export default defineConfig(({ command, mode }) => ({
+  base: './',
   plugins: [
     vue(),
     tailwindcss(),
