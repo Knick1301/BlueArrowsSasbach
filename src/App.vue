@@ -123,12 +123,18 @@ const navItems = computed(() =>
                 </svg>
               </div>
 
+              <!-- Rollt über die Grid-Zeile (0fr → 1fr) aus, weil sich height: auto nicht animieren lässt.
+                   Das offene Menü liegt über dem, das beim Wechsel gerade noch einrollt. -->
               <div v-if="item.subLinks?.length"
-                class="absolute left-0 mt-0 w-48 bg-white shadow-xl rounded-xl py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 border border-gray-100 z-[1200]">
-                <router-link v-for="sub in item.subLinks" :key="sub.title" :to="getUrl(sub.link)" @click="closeMenu"
-                  class="block px-4 py-2 text-sm text-[#032650] hover:bg-blue-50 hover:text-blue-700 transition-colors">
-                  {{ sub.title }}
-                </router-link>
+                class="absolute left-0 mt-0 w-48 bg-white shadow-xl rounded-xl border border-gray-100 overflow-hidden grid grid-rows-[0fr] invisible z-[1200] transition-[grid-template-rows,visibility] duration-150 ease-out group-hover:grid-rows-[1fr] group-hover:visible group-hover:z-[1201] group-hover:duration-200 motion-reduce:transition-none">
+                <div class="min-h-0">
+                  <div class="py-2">
+                    <router-link v-for="sub in item.subLinks" :key="sub.title" :to="getUrl(sub.link)" @click="closeMenu"
+                      class="block px-4 py-2 text-sm text-[#032650] hover:bg-blue-50 hover:text-blue-700 transition-colors">
+                      {{ sub.title }}
+                    </router-link>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -178,12 +184,17 @@ const navItems = computed(() =>
                 </span>
               </button>
 
-              <div v-if="openSubMenu === item._uid && item.subLinks?.length"
-                class="pl-4 flex flex-col gap-4 pb-4 mt-2 border-l-2 border-blue-100 transition-all">
-                <router-link v-for="sub in item.subLinks" :key="sub.title" :to="getUrl(sub.link)" @click="closeMenu"
-                  class="text-lg text-gray-600 hover:text-blue-600">
-                  {{ sub.title }}
-                </router-link>
+              <div v-if="item.subLinks?.length"
+                class="grid overflow-hidden transition-[grid-template-rows,visibility] ease-out motion-reduce:transition-none"
+                :class="openSubMenu === item._uid ? 'grid-rows-[1fr] duration-200' : 'grid-rows-[0fr] invisible duration-150'">
+                <div class="min-h-0">
+                  <div class="pl-4 flex flex-col gap-4 pb-4 mt-2 border-l-2 border-blue-100">
+                    <router-link v-for="sub in item.subLinks" :key="sub.title" :to="getUrl(sub.link)"
+                      @click="closeMenu" class="text-lg text-gray-600 hover:text-blue-600">
+                      {{ sub.title }}
+                    </router-link>
+                  </div>
+                </div>
               </div>
             </div>
 
