@@ -216,14 +216,15 @@ const spieleBreakpoints = computed(() => {
               <img v-if="team.image?.filename" loading="lazy" decoding="async" :src="resizeImage(team.image.filename, 400)"
                 :srcset="imageSrcset(team.image.filename, [200, 300, 400, 600])"
                 sizes="(min-width: 1550px) 12vw, (min-width: 1280px) 22vw, 45vw"
-                class="aspect-[600/348] w-full h-auto min-[1550px]:h-full min-[1550px]:w-auto object-cover shrink-0 border-b min-[1550px]:border-b-0 min-[1550px]:border-r border-gray-100"
+                class="aspect-[600/348] w-full h-auto min-[1550px]:h-full min-[1550px]:w-auto min-[1550px]:min-w-0 object-cover shrink-0 min-[1550px]:shrink border-b min-[1550px]:border-b-0 min-[1550px]:border-r border-gray-100"
                 :alt="`Teamfoto ${team.title}`" />
               <div v-else
-                class="aspect-[600/348] w-full h-auto min-[1550px]:h-full min-[1550px]:w-auto shrink-0 bg-[#032650] flex items-center justify-center border-b min-[1550px]:border-b-0 min-[1550px]:border-r border-gray-100">
+                class="aspect-[600/348] w-full h-auto min-[1550px]:h-full min-[1550px]:w-auto min-[1550px]:min-w-0 shrink-0 min-[1550px]:shrink bg-[#032650] flex items-center justify-center border-b min-[1550px]:border-b-0 min-[1550px]:border-r border-gray-100">
                 <img :src="basLogo" alt="" class="h-3/4 w-auto object-contain" />
               </div>
+              <!-- Neben dem Foto ist der Name mindestens so breit wie sein längstes Wort, dafür wird das Foto schmaler -->
               <div
-                class="text-sm lg:text-base 3xl:text-lg! font-bold text-[#032650] flex items-center justify-center p-2 text-center min-h-[40px] flex-grow min-w-0">
+                class="text-sm lg:text-base 3xl:text-lg! font-bold text-[#032650] flex items-center justify-center p-2 text-center min-h-[40px] flex-grow min-w-0 min-[1550px]:basis-0 min-[1550px]:min-w-min min-[1550px]:hyphens-none">
                 <span class="line-clamp-2">{{ team.title }}</span>
               </div>
             </router-link>
