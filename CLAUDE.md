@@ -10,6 +10,7 @@ Sprache im Projekt ist **Deutsch**: UI-Texte, Kommentare, Fehlermeldungen, Testb
 npm install
 cp .env.example .env.local      # VITE_STORYBLOK_TOKEN eintragen
 npm run dev                     # Dev-Server auf https://localhost:5173 (fester Port, selbstsigniertes Zertifikat)
+npm run dev:handy               # wie dev, aber auch für andere Geräte im WLAN erreichbar
 npm run build                   # vue-tsc Type-Check + Vite-Build nach dist/
 npm run test:unit               # Vitest (jsdom); einmalig: npx vitest run
 npm run lint                    # oxlint + ESLint, beide mit --fix

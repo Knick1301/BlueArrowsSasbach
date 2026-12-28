@@ -2,7 +2,7 @@
 import ImagePlaceholder from '@/components/ImagePlaceholder.vue'
 import { renderRichText, useStoryblokApi, type StoryblokRichTextNode } from '@storyblok/vue'
 import { STORYBLOK_VERSION } from '@/storyblok'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { formatDate, getNewsDate, resizeImage } from '@/utils/methods.ts'
 import NewsCard from '@/components/NewsCard.vue'
 import { onBeforeRouteLeave } from 'vue-router'
@@ -25,7 +25,8 @@ interface NewsStory {
 }
 
 const visibleLimit = ref(4)
-const stories = ref<NewsStory[]>([])
+// shallowRef: Die Liste wird nur als Ganzes ersetzt, Vue muss die Texte nicht überwachen
+const stories = shallowRef<NewsStory[]>([])
 
 const fetchAllNews = async () => {
   const perPage = 100
