@@ -3,6 +3,7 @@ import { useStoryblok } from '@storyblok/vue'
 import { STORYBLOK_VERSION } from '@/storyblok'
 import { computed, type CSSProperties } from 'vue'
 import { TRAINING_TEAM_LABELS } from '@/utils/games'
+import { getTeamNames } from '@/utils/trainings'
 import DecoratedCard from '@/components/DecoratedCard.vue'
 
 interface TrainingsBlok {
@@ -79,7 +80,13 @@ const getTrainingStyle = (from: string, to: string): CSSProperties => {
   }
 }
 
-const teamMapping = TRAINING_TEAM_LABELS
+const unbekannteTeams = new Set(
+  trainings.value.map(({ team }) => team).filter((team) => team && !TRAINING_TEAM_LABELS[team]),
+)
+const teamMapping: Record<string, string> = {
+  ...TRAINING_TEAM_LABELS,
+  ...(await getTeamNames([...unbekannteTeams])),
+}
 
 const weekDays = Object.keys(allDays)
 

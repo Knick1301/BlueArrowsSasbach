@@ -47,3 +47,25 @@ export const getTeamTrainings = async (teamSlug: string) => {
     return []
   }
 }
+
+// Namen der Teams, die nicht in TRAINING_TEAM_LABELS stehen (z. B. im Dashboard neu angelegte).
+// Ohne Eintrag stünde bei den Trainingszeiten nur das Kürzel aus der Adresse.
+export const getTeamNames = async (teamSlugs: string[]): Promise<Record<string, string>> => {
+  if (!teamSlugs.length) return {}
+  try {
+    const { data } = await useStoryblokApi().get('cdn/stories', {
+      version: STORYBLOK_VERSION,
+      by_slugs: teamSlugs.map((slug) => `teams/${slug}`).join(','),
+      excluding_fields: 'players,staff,games,table',
+      per_page: 100,
+    })
+    return Object.fromEntries(
+      (data.stories as { slug: string; name: string; content: { title?: string } }[]).map(
+        (story) => [story.slug, story.content.title || story.name],
+      ),
+    )
+  } catch (e) {
+    console.error('Die Namen der Teams unter "teams/" konnten nicht geladen werden.', e)
+    return {}
+  }
+}
