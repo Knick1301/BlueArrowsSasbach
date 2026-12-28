@@ -74,7 +74,7 @@ const storyblokApi = useStoryblokApi()
 
 let story: Awaited<ReturnType<typeof useStoryblok>> | null = null
 let newsData: { stories: unknown[] } | null = null
-let allStoriesData: { stories: unknown[] } | null = null
+let teamStoriesData: { stories: unknown[] } | null = null
 
 try {
   story = await useStoryblok('home', { version: STORYBLOK_VERSION })
@@ -88,16 +88,18 @@ try {
   })
   newsData = newsResponse.data
 
-  const allStoriesResponse = await storyblokApi.get('cdn/stories', {
+  const teamStoriesResponse = await storyblokApi.get('cdn/stories', {
     version: STORYBLOK_VERSION,
+    // Ohne Filter füllen die News die 100 Einträge und die Teams fehlen
+    starts_with: 'teams/',
     per_page: 100,
   })
-  allStoriesData = allStoriesResponse.data
+  teamStoriesData = teamStoriesResponse.data
 } catch (e) {
   console.error('Storyblok-Story "home" konnte nicht geladen werden.', e)
 }
 
-const ishdTeams = ishdTeamsFromStories((allStoriesData?.stories ?? []) as Story[])
+const ishdTeams = ishdTeamsFromStories((teamStoriesData?.stories ?? []) as Story[])
 const { games: ishdGames } = useIshdGamesForTeams(ishdTeams)
 
 const upcomingGames = computed(() =>
@@ -156,6 +158,8 @@ const istTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: c
 const anschnitt = (sichtbar: number, anzahl: number) =>
   istTouch && anzahl > sichtbar ? sichtbar + (sichtbar === 1 ? 0.12 : 0.2) : sichtbar
 
+// Kein autoHeight: Swiper setzt damit eine feste Pixelhöhe, die beim Drehen des Geräts nicht mehr
+// passt. Ohne ergibt sich die Höhe aus dem Layout, alle Karten sind so hoch wie die höchste.
 const newsBreakpoints = computed(() => {
   const anzahl = newsCards.value.length
   return {
@@ -163,7 +167,7 @@ const newsBreakpoints = computed(() => {
     500: { slidesPerView: anschnitt(2, anzahl) },
     900: { slidesPerView: anschnitt(2, anzahl) },
     1280: { slidesPerView: 2 },
-    1550: { slidesPerView: 2, autoHeight: false },
+    1550: { slidesPerView: 2 },
   }
 })
 
@@ -172,9 +176,9 @@ const spieleBreakpoints = computed(() => {
   return {
     0: { slidesPerView: anschnitt(1, anzahl) },
     640: { slidesPerView: anschnitt(2, anzahl) },
-    1280: { slidesPerView: 2, autoHeight: false },
-    1550: { slidesPerView: 1, autoHeight: false },
-    1800: { slidesPerView: 2, autoHeight: false },
+    1280: { slidesPerView: 2 },
+    1550: { slidesPerView: 1 },
+    1800: { slidesPerView: 2 },
   }
 })
 </script>
@@ -244,7 +248,7 @@ const spieleBreakpoints = computed(() => {
                 </svg>
               </button>
 
-              <Swiper :modules="modules" :space-between="16" :auto-height="true" :breakpoints="newsBreakpoints"
+              <Swiper :modules="modules" :space-between="16" :breakpoints="newsBreakpoints"
                 :navigation="{ prevEl: '.news-prev', nextEl: '.news-next' }" class="w-full h-auto min-[1550px]:h-full">
                 <swiper-slide v-for="news in newsCards" :key="news._uid">
                   <router-link :to="getUrl(news.link)" v-editable="news"
@@ -315,7 +319,7 @@ const spieleBreakpoints = computed(() => {
                 </svg>
               </button>
 
-              <swiper :modules="modules" :space-between="16" :auto-height="true" :breakpoints="spieleBreakpoints"
+              <swiper :modules="modules" :space-between="16" :breakpoints="spieleBreakpoints"
                 :navigation="{ prevEl: '.swiper-prev-custom', nextEl: '.swiper-next-custom' }"
                 :key="filteredGames.length"
                 class="w-full h-auto min-[1550px]:max-[1799px]:min-h-full min-[1800px]:h-full! overflow-hidden">
@@ -459,14 +463,6 @@ const spieleBreakpoints = computed(() => {
   overflow: visible !important;
   clip-path: inset(-100px -3px -100px -3px);
   width: 100%;
-  height: 100%;
-}
-
-:deep(.swiper-autoheight .swiper-wrapper) {
-  align-items: stretch;
-}
-
-:deep(.swiper-autoheight .swiper-slide) {
   height: 100%;
 }
 

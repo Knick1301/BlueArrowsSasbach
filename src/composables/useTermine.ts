@@ -55,6 +55,8 @@ const ladeStories = async (
   try {
     const { data } = await storyblokApi.get('cdn/stories', {
       version: STORYBLOK_VERSION,
+      // Ohne Filter füllen die News die 100 Einträge und die Teams fehlen
+      starts_with: 'teams/',
       per_page: 100,
     })
     return data.stories as TeamStory[]
