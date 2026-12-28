@@ -8,7 +8,7 @@ import { useStoryblokApi } from '@storyblok/vue'
 import { getUrl, type StoryblokLink } from '@/utils/methods.ts'
 import Lightbox from '@/components/Lightbox.vue'
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const isMenuOpen = ref(false)
 
@@ -49,8 +49,24 @@ const toggleSubMenu = (id: string) => {
   }
 }
 
+// Kopfzeile auf Tablets: Ohne Maus gibt es keinen Hover, dort öffnet ein Tipp das Dropdown.
+const openDropdown = ref<string | null>(null)
+
+const dropdownGetippt = (id: string) => {
+  if (window.matchMedia('(hover: hover)').matches) return
+  openDropdown.value = openDropdown.value === id ? null : id
+}
+
+// Tipp außerhalb der Navigation schließt das Dropdown
+const ausserhalbGetippt = (event: PointerEvent) => {
+  if (!(event.target as Element).closest('[data-dropdown]')) openDropdown.value = null
+}
+onMounted(() => document.addEventListener('pointerdown', ausserhalbGetippt))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', ausserhalbGetippt))
+
 const closeMenu = () => {
   isMenuOpen.value = false
+  openDropdown.value = null
 }
 
 const headerLogo = ref<HTMLElement | null>(null)
@@ -113,11 +129,12 @@ const navItems = computed(() =>
           </router-link>
 
           <div class="hidden lg:flex items-center gap-1">
-            <div v-for="item in navItems" :key="item._uid" class="relative group">
-              <div v-editable="item"
+            <div v-for="item in navItems" :key="item._uid" class="relative group" data-dropdown>
+              <div v-editable="item" @click="dropdownGetippt(item._uid)"
                 class="px-4 py-2 3xl:px-5 3xl:py-3 text-base 3xl:text-lg font-semibold text-[#032650] hover:text-blue-700 transition-all rounded-full flex items-center gap-1 select-none cursor-pointer whitespace-nowrap">
                 {{ item.title }}
                 <svg v-if="item.subLinks?.length" class="w-4 h-4 transition-transform group-hover:rotate-180"
+                  :class="{ 'rotate-180': openDropdown === item._uid }"
                   fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -126,7 +143,8 @@ const navItems = computed(() =>
               <!-- Rollt über die Grid-Zeile (0fr → 1fr) aus, weil sich height: auto nicht animieren lässt.
                    Das offene Menü liegt über dem, das beim Wechsel gerade noch einrollt. -->
               <div v-if="item.subLinks?.length"
-                class="absolute left-0 mt-0 w-48 bg-white shadow-xl rounded-xl border border-gray-100 overflow-hidden grid grid-rows-[0fr] invisible z-[1200] transition-[grid-template-rows,visibility] duration-150 ease-out group-hover:grid-rows-[1fr] group-hover:visible group-hover:z-[1201] group-hover:duration-200 motion-reduce:transition-none">
+                class="absolute left-0 mt-0 w-48 bg-white shadow-xl rounded-xl border border-gray-100 overflow-hidden grid transition-[grid-template-rows,visibility] ease-out group-hover:grid-rows-[1fr] group-hover:visible group-hover:z-[1201] group-hover:duration-200 motion-reduce:transition-none"
+                :class="openDropdown === item._uid ? 'grid-rows-[1fr] z-[1201] duration-200' : 'grid-rows-[0fr] invisible z-[1200] duration-150'">
                 <div class="min-h-0">
                   <div class="py-2">
                     <router-link v-for="sub in item.subLinks" :key="sub.title" :to="getUrl(sub.link)" @click="closeMenu"
