@@ -41,10 +41,10 @@ const past = computed(() =>
 watch(
   () => props.games,
   () => {
-    tab.value = upcoming.value.length || !past.value.length ? 'next' : 'prev'
+    // Immer mit „Nächste“ starten, auch wenn gerade keine Spiele anstehen
+    tab.value = 'next'
     showAll.value = false
   },
-  { immediate: true },
 )
 
 const list = computed(() => (tab.value === 'next' ? upcoming.value : past.value))

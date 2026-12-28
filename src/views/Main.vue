@@ -391,6 +391,63 @@ const spieleBreakpoints = computed(() => {
   );
 }
 
+/* Handy im Hochformat: Neben dem Text ist kein Platz für die Mannschaft. Deshalb
+   das Foto oben ganz zeigen und nach unten in den Navy-Bereich mit der Überschrift auslaufen. */
+@media (max-width: 699px) and (orientation: portrait) {
+  .mainPicture {
+    --foto-hoehe: min(56vw, 340px);
+    height: auto;
+    padding: calc(var(--foto-hoehe) - 1.25rem) 1.5rem 1.25rem;
+  }
+
+  .mainPicture::before,
+  .mainPicture::after {
+    inset: 0 0 auto;
+    height: var(--foto-hoehe);
+  }
+
+  .mainPicture::before {
+    background-position: 88% center;
+  }
+
+  .mainPicture::after {
+    background: linear-gradient(
+      to bottom,
+      rgba(2, 23, 49, 0) 50%,
+      rgba(2, 23, 49, 0.25) 65%,
+      rgba(2, 23, 49, 0.7) 82%,
+      rgb(2, 23, 49) 100%
+    );
+  }
+
+  .mainPicture h1 {
+    margin-left: 0;
+    font-size: clamp(1.4rem, 6.4vw, 2.5rem);
+    line-height: 1.25;
+  }
+}
+
+/* Tablet: wie am PC, aber die Schrift kleiner, damit sie links neben die
+   Mannschaft passt */
+@media (min-width: 700px) and (max-width: 1279px) {
+  .mainPicture::before {
+    background-position-x: 35%;
+  }
+
+  .mainPicture h1 {
+    margin-left: 4vw;
+    font-size: 3.4vw;
+    line-height: 1.5;
+  }
+}
+
+/* Handy im Querformat: 25vh wären nur ein schmaler Streifen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mainPicture {
+    min-height: 180px;
+  }
+}
+
 :deep(.swiper-button-next),
 :deep(.swiper-button-prev) {
   color: #032650 !important;

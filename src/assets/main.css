@@ -35,6 +35,12 @@ body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Platz für den Scrollbalken immer frei halten. Sonst verschwindet er beim Seitenwechsel kurz
+   und der Header springt zur Seite. */
+html {
+  scrollbar-gutter: stable;
+}
+
 h1,
 h2,
 h3 {

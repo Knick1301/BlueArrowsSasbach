@@ -53,6 +53,18 @@ const closeMenu = () => {
   isMenuOpen.value = false
 }
 
+const headerLogo = ref<HTMLElement | null>(null)
+
+// Beim Klick einmal kurz kleiner werden. Als Animation statt per :active, weil ein schneller
+// Tipp sonst vorbei ist, bevor man etwas sieht.
+const logoGeklickt = () => {
+  closeMenu()
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  // Mit Maus ist das Logo durch den Hover schon auf 105 %, auf dem Handy auf 100 %
+  const klein = window.matchMedia('(hover: hover)').matches ? 1 : 0.95
+  headerLogo.value?.animate([{ scale: klein, offset: 0.4 }], { duration: 220 })
+}
+
 interface HeadersBlok {
   _uid: string
   component: string
@@ -93,9 +105,9 @@ const navItems = computed(() =>
         <div class="hidden lg:block w-20"></div>
 
         <nav class="flex items-center bg-transparent rounded-full px-2 py-1 overflow-visible">
-          <router-link to="/" @click="closeMenu"
+          <router-link to="/" @click="logoGeklickt"
             class="relative w-24 3xl:w-40 h-full flex items-center justify-center mr-8 3xl:mr-14 overflow-visible group z-[1100]">
-            <img :src="basLogo"
+            <img ref="headerLogo" :src="basLogo"
               class="absolute left-1/2 -translate-x-1/2 max-w-none transition-transform group-hover:scale-105"
               :class="['-top-10 w-28', 'lg:-top-10 lg:w-45', '3xl:-top-[54px]! 3xl:w-58!']" alt="BAS Logo" />
           </router-link>
@@ -190,7 +202,8 @@ const navItems = computed(() =>
       </Suspense>
     </main>
 
-    <footer :class="{ invisible: !footerVisible }" class="bg-[#032650] relative flex justify-center items-center h-24 3xl:h-32 mt-auto px-6">
+    <footer :class="{ invisible: !footerVisible }"
+      class="bg-[#032650] relative flex justify-center items-center h-24 3xl:h-32 mt-auto px-6">
       <a href="https://www.facebook.com/bluearrows.de" target="_blank" rel="noopener noreferrer"
         class="absolute left-6 3xl:left-10 hover:scale-110 transition-transform md:hidden block" aria-label="Facebook">
         <img :src="facebookLogo" class="w-13 h-13 object-contain" alt="Facebook" />
@@ -208,7 +221,8 @@ const navItems = computed(() =>
       </a>
     </footer>
 
-    <div :class="{ invisible: !footerVisible }" class="bg-[#021b3d] flex justify-center items-center gap-4 3xl:gap-6 py-2 3xl:py-3 px-6">
+    <div :class="{ invisible: !footerVisible }"
+      class="bg-[#021b3d] flex justify-center items-center gap-4 3xl:gap-6 py-2 3xl:py-3 px-6">
       <router-link to="/impressum"
         class="text-blue-200 text-xs 3xl:text-sm font-medium hover:text-white transition-colors">
         Impressum
