@@ -35,11 +35,12 @@ export const KATEGORIE_REIHENFOLGE = ['Heimspiele', 'Inline Disco', 'Burgerista'
 const ladeDates = async (
   storyblokApi: ReturnType<typeof useStoryblokApi>,
   slug: string,
+  feldName = 'dates',
 ): Promise<EventStory> => {
   try {
     const { data } = await storyblokApi.get(`cdn/stories/${slug}`, { version: STORYBLOK_VERSION })
     return {
-      dates: (data.story.content.dates as RawDate[] | undefined) ?? [],
+      dates: (data.story.content[feldName] as RawDate[] | undefined) ?? [],
       image: data.story.content.image as StoryblokBild | undefined,
     }
   } catch (e) {
@@ -67,6 +68,12 @@ const parseDatum = parseStoryblokDatum
 
 const feld = (raw: RawDate, ...keys: string[]) =>
   keys.map((key) => raw[key]).find((wert): wert is string => typeof wert === 'string' && !!wert)
+
+// Storyblok liefert bei Auswahlfeldern den Rohwert, z. B. „turnier“
+const kategorieName = (raw: RawDate) => {
+  const wert = feld(raw, 'category', 'kategorie')?.trim()
+  return wert ? wert.charAt(0).toUpperCase() + wert.slice(1) : 'Sonstiges'
+}
 
 const heuteFrueh = () => {
   const heute = new Date()
@@ -104,7 +111,7 @@ const eventTermin = (
   fallbackBild?: StoryblokBild,
 ): TerminEintrag | null => {
   const start = parseDatum(feld(raw, 'date', 'datum'))
-  const ende = parseDatum(raw.date_end)
+  const ende = parseDatum(feld(raw, 'date_end', 'dateEnd'))
   if (!start || (ende ?? start) < heuteFrueh()) return null
 
   const mehrtaegig = ende !== null && ende.toDateString() !== start.toDateString()
@@ -112,7 +119,7 @@ const eventTermin = (
   const ort = feld(raw, 'location', 'standort')
   const beschreibung = [
     mehrtaegig ? zeitraumText(start, ende) : wochentag(start),
-    uhrzeit ? `${uhrzeit} Uhr` : '',
+    uhrzeit && !/uhr/i.test(uhrzeit) ? `${uhrzeit} Uhr` : (uhrzeit ?? ''),
     ort ?? '',
   ]
     .filter(Boolean)
@@ -184,7 +191,7 @@ export const ladeTermine = async (): Promise<TerminEintrag[]> => {
     ladeDates(storyblokApi, 'events/inlinedisco'),
     ladeDates(storyblokApi, 'events/burgerista'),
     ladeDates(storyblokApi, 'skating/schuleferien'),
-    ladeDates(storyblokApi, 'termine'),
+    ladeDates(storyblokApi, 'aktuelles/termine', 'termine'),
     ladeStories(storyblokApi),
   ])
   const { games: ishdSpiele } = await loadGamesForTeams(ishdTeamsFromStories(stories))
@@ -207,7 +214,7 @@ export const ladeTermine = async (): Promise<TerminEintrag[]> => {
     ),
     ...ferien.dates.map((raw, i) => ferienTermin(raw, i)),
     ...manuell.dates.map((raw, i) =>
-      eventTermin(raw, `manuell-${i}`, feld(raw, 'category', 'kategorie') ?? 'Sonstiges', 'Termin'),
+      eventTermin(raw, `manuell-${i}`, kategorieName(raw), 'Termin'),
     ),
   ]
     .filter((termin): termin is TerminEintrag => termin !== null)
