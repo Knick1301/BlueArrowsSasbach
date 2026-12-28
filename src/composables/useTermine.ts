@@ -114,6 +114,7 @@ const eventTermin = (
   const ende = parseDatum(feld(raw, 'date_end', 'dateEnd'))
   if (!start || (ende ?? start) < heuteFrueh()) return null
 
+  const eigenesBild = (raw.image ?? raw.bild) as StoryblokBild | undefined
   const mehrtaegig = ende !== null && ende.toDateString() !== start.toDateString()
   const uhrzeit = feld(raw, 'time', 'uhrzeit')
   const ort = feld(raw, 'location', 'standort')
@@ -134,7 +135,8 @@ const eventTermin = (
     monat: monatKurz(start),
     beschreibung,
     countdown: countdownText(start),
-    bild: terminBild(raw, 'quer', fallbackBild),
+    // Allgemeine Termine haben nur ein Bild (image), Discos eines je Format
+    bild: terminBild(raw, 'quer', eigenesBild?.filename ? eigenesBild : fallbackBild),
     to,
   }
 }

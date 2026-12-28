@@ -56,6 +56,17 @@ describe('ladeTermine', () => {
     })
   })
 
+  it('nimmt das Bild eines Termins, ein leeres Bildfeld stört nicht', async () => {
+    const filename = 'https://a.storyblok.com/f/1/turnier.jpg'
+    mitTerminen(
+      { ...turnier, image: { filename } },
+      { ...turnier, image: { filename: '' } },
+      turnier,
+    )
+    const termine = await ladeTermine()
+    expect(termine.map((termin) => termin.bild)).toEqual([filename, undefined, undefined])
+  })
+
   it('zeigt mehrtägige Termine bis zum letzten Tag', async () => {
     mitTerminen({ ...turnier, dateEnd: '2027-07-06 16:00' })
     vi.setSystemTime(new Date(2027, 6, 6, 20))
