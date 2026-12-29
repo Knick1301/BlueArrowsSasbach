@@ -72,7 +72,7 @@ const fallbackSections: { title: string; paragraphs: string[][] }[] = [
     title: '6. Anmeldung zur Laufschule',
     paragraphs: [
       [
-        'Für die Anmeldung zur Laufschule bieten wir auf dieser Website ein Online-Formular an. Dabei erheben wir: Vor- und Nachname, Geschlecht und Geburtsdatum des Kindes, Name, Handynummer, E-Mail-Adresse und Wohnort eines Erziehungsberechtigten, Angaben zur Erfahrung auf Skates, zu benötigter Leihausrüstung (ggf. Schuhgröße), zu möglichen Trainingstagen und zum Interesse an einem Erwachsenenkurs sowie freiwillige Anmerkungen.',
+        'Für die Anmeldung zur Laufschule bieten wir auf dieser Website ein Online-Formular an. Dabei erheben wir: Vor- und Nachname, Geschlecht und Geburtsdatum des Kindes, Name, Handynummer, E-Mail-Adresse und Wohnort eines Erziehungsberechtigten, Angaben zur Erfahrung auf Skates, zu benötigter Leihausrüstung (ggf. Schuhgröße), zu möglichen Trainingstagen und zum Interesse an einem Erwachsenen- oder Eltern-Kind-Kurs sowie freiwillige Anmerkungen.',
       ],
       [
         'Die Angaben werden verschlüsselt an unseren Server übertragen und von dort per E-Mail an das Postfach des Vereins (mail@bluearrows.de) weitergeleitet. In einer Datenbank auf dem Server werden sie nicht gespeichert. Wir verwenden die Angaben ausschließlich zur Organisation der Laufschule (z. B. Gruppeneinteilung, Leihausrüstung, Rückfragen und gegebenenfalls Warteliste) und geben sie nicht an Dritte weiter. Wir löschen sie, sobald sie dafür nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungspflichten entgegenstehen.',

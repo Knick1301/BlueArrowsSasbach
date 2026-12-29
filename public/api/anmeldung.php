@@ -37,8 +37,9 @@ const LEIHAUSRUESTUNG = [
     'Helm',
     'Sonstiges',
 ];
-const WOCHENTAGE = ['Dienstag', 'Donnerstag', 'Freitag', 'Samstag (vormittags)'];
-const ERWACHSENENKURS = ['Ja', 'Nein'];
+const WOCHENTAGE = ['Dienstag', 'Donnerstag'];
+// Freiwillige Fragen nach dem Interesse an weiteren Kursen
+const KURSINTERESSE = ['Ja', 'Nein'];
 
 function sendJson(int $status, array $payload): void
 {
@@ -163,8 +164,11 @@ function validiere(array $d): array
         $fehler['wochentage'] = 'Ungültige Auswahl bei den Wochentagen.';
     }
 
-    if (!in_array(text($d, 'erwachsenenkurs'), ERWACHSENENKURS, true)) {
-        $fehler['erwachsenenkurs'] = 'Bitte Ja oder Nein auswählen.';
+    foreach (['erwachsenenkurs', 'elternKindKurs'] as $feld) {
+        $wert = text($d, $feld);
+        if ($wert !== '' && !in_array($wert, KURSINTERESSE, true)) {
+            $fehler[$feld] = 'Bitte Ja oder Nein auswählen.';
+        }
     }
 
     if (laenge(text($d, 'nachricht')) > MAX_LAENGE_NACHRICHT) {
@@ -273,7 +277,8 @@ function mailText(array $d): string
     if (text($d, 'leihDetails') !== '') {
         $zeilen[] = 'Größe/Details:    ' . text($d, 'leihDetails');
     }
-    $zeilen[] = 'Erwachsenenkurs:  ' . text($d, 'erwachsenenkurs');
+    $zeilen[] = 'Erwachsenenkurs:  ' . (text($d, 'erwachsenenkurs') ?: 'keine Angabe');
+    $zeilen[] = 'Eltern-Kind-Kurs: ' . (text($d, 'elternKindKurs') ?: 'keine Angabe');
     if (text($d, 'nachricht') !== '') {
         $zeilen[] = '';
         $zeilen[] = 'FRAGEN, ANREGUNGEN, WÜNSCHE';
@@ -302,7 +307,8 @@ function sendeAnDashboard(array $d): void
 
     $felder = [
         'vorname', 'name', 'geschlecht', 'geburtsdatum', 'erziehungsberechtigter', 'telefon',
-        'email', 'wohnort', 'erfahrung', 'leihDetails', 'erwachsenenkurs', 'nachricht',
+        'email', 'wohnort', 'erfahrung', 'leihDetails', 'erwachsenenkurs', 'elternKindKurs',
+        'nachricht',
     ];
     $daten = [
         'eingangId' => bin2hex(random_bytes(16)),

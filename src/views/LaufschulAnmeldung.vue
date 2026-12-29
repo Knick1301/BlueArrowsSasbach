@@ -6,8 +6,8 @@ import KontaktBlock from '@/components/KontaktBlock.vue'
 import { useDaniel } from '@/utils/kontakt'
 import {
   ERFAHRUNG,
-  ERWACHSENENKURS,
   GESCHLECHTER,
+  KURSINTERESSE,
   LEIHAUSRUESTUNG,
   MAX_LAENGE,
   MAX_LAENGE_NACHRICHT,
@@ -132,7 +132,7 @@ const fehlerKlasse = 'mt-1 text-sm font-bold text-red-600'
         <template v-else>
           <h2
             class="text-[#032650] text-2xl sm:text-3xl font-black mt-0 uppercase tracking-wide mb-4 border-b-[3px] border-[#032650] inline-block pb-1">
-            Laufschule 2026
+            Laufschule 2027
           </h2>
 
           <div v-if="story?.content?.fullyBooked"
@@ -293,11 +293,9 @@ const fehlerKlasse = 'mt-1 text-sm font-bold text-red-600'
                 </fieldset>
 
                 <fieldset>
-                  <legend :class="labelKlasse">
-                    Ich habe Interesse an einem Kurs für Erwachsene *
-                  </legend>
+                  <legend :class="labelKlasse">Ich habe Interesse an einem Kurs für Erwachsene</legend>
                   <div class="grid grid-cols-2 gap-3 sm:max-w-sm">
-                    <label v-for="option in ERWACHSENENKURS" :key="option" :class="auswahlKlasse">
+                    <label v-for="option in KURSINTERESSE" :key="option" :class="auswahlKlasse">
                       <input v-model="formular.erwachsenenkurs" type="radio" name="erwachsenenkurs" :value="option"
                         :aria-invalid="!!fehler.erwachsenenkurs" class="accent-[#032650] w-4 h-4" />
                       {{ option }}
@@ -305,6 +303,20 @@ const fehlerKlasse = 'mt-1 text-sm font-bold text-red-600'
                   </div>
                   <p v-if="fehler.erwachsenenkurs" :class="fehlerKlasse">
                     {{ fehler.erwachsenenkurs }}
+                  </p>
+                </fieldset>
+
+                <fieldset>
+                  <legend :class="labelKlasse">Ich habe Interesse an einem Eltern-Kind-Kurs</legend>
+                  <div class="grid grid-cols-2 gap-3 sm:max-w-sm">
+                    <label v-for="option in KURSINTERESSE" :key="option" :class="auswahlKlasse">
+                      <input v-model="formular.elternKindKurs" type="radio" name="elternKindKurs" :value="option"
+                        :aria-invalid="!!fehler.elternKindKurs" class="accent-[#032650] w-4 h-4" />
+                      {{ option }}
+                    </label>
+                  </div>
+                  <p v-if="fehler.elternKindKurs" :class="fehlerKlasse">
+                    {{ fehler.elternKindKurs }}
                   </p>
                 </fieldset>
 

@@ -15,9 +15,10 @@ export const LEIHAUSRUESTUNG = [
   'Sonstiges',
 ] as const
 
-export const WOCHENTAGE = ['Dienstag', 'Donnerstag', 'Freitag', 'Samstag (vormittags)'] as const
+export const WOCHENTAGE = ['Dienstag', 'Donnerstag'] as const
 
-export const ERWACHSENENKURS = ['Ja', 'Nein'] as const
+// Freiwillige Fragen nach dem Interesse an weiteren Kursen
+export const KURSINTERESSE = ['Ja', 'Nein'] as const
 
 export const MAX_LAENGE = 200
 export const MAX_LAENGE_NACHRICHT = 2000
@@ -37,7 +38,10 @@ export interface LaufschulAnmeldung {
   /** Schuhgröße bei Leih-Skates bzw. Angabe zu „Sonstiges“ */
   leihDetails: string
   wochentage: string[]
+  /** 'Ja', 'Nein' oder leer (freiwillig) */
   erwachsenenkurs: string
+  /** 'Ja', 'Nein' oder leer (freiwillig) */
+  elternKindKurs: string
   nachricht: string
   datenschutz: boolean
   /** Honeypot: bleibt für Menschen unsichtbar und leer */
@@ -60,6 +64,7 @@ export const leereAnmeldung = (): LaufschulAnmeldung => ({
   leihDetails: '',
   wochentage: [],
   erwachsenenkurs: '',
+  elternKindKurs: '',
   nachricht: '',
   datenschutz: false,
   website: '',
@@ -140,8 +145,10 @@ export const validiereAnmeldung = (
   else if (daten.wochentage.some((tag) => !(WOCHENTAGE as readonly string[]).includes(tag)))
     fehler.wochentage = 'Ungültige Auswahl bei den Wochentagen.'
 
-  if (!(ERWACHSENENKURS as readonly string[]).includes(daten.erwachsenenkurs))
-    fehler.erwachsenenkurs = 'Bitte Ja oder Nein auswählen.'
+  for (const feld of ['erwachsenenkurs', 'elternKindKurs'] as const) {
+    if (daten[feld] && !(KURSINTERESSE as readonly string[]).includes(daten[feld]))
+      fehler[feld] = 'Bitte Ja oder Nein auswählen.'
+  }
 
   if (daten.nachricht.length > MAX_LAENGE_NACHRICHT)
     fehler.nachricht = `Bitte höchstens ${MAX_LAENGE_NACHRICHT} Zeichen.`

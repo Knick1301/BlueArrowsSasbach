@@ -21,8 +21,9 @@ const gueltig = (): LaufschulAnmeldung => ({
   email: 'anna@example.com',
   wohnort: 'Sasbach',
   erfahrung: 'Anfänger',
-  wochentage: ['Dienstag', 'Freitag'],
+  wochentage: ['Dienstag', 'Donnerstag'],
   erwachsenenkurs: 'Nein',
+  elternKindKurs: 'Ja',
   datenschutz: true,
 })
 
@@ -45,7 +46,6 @@ describe('validiereAnmeldung', () => {
         'wohnort',
         'erfahrung',
         'wochentage',
-        'erwachsenenkurs',
         'datenschutz',
       ].sort(),
     )
@@ -63,6 +63,21 @@ describe('validiereAnmeldung', () => {
     expect(fehler.geschlecht).toBeDefined()
     expect(fehler.wochentage).toBeDefined()
     expect(fehler.leihausruestung).toBeDefined()
+  })
+
+  it('bietet Freitag und Samstag nicht mehr an', () => {
+    for (const tag of ['Freitag', 'Samstag (vormittags)'])
+      expect(validiereAnmeldung({ ...gueltig(), wochentage: [tag] }, HEUTE).wochentage).toBeDefined()
+  })
+
+  it('lässt die Fragen zu weiteren Kursen freiwillig, prüft aber die Auswahl', () => {
+    const ohne = { ...gueltig(), erwachsenenkurs: '', elternKindKurs: '' }
+    expect(validiereAnmeldung(ohne, HEUTE)).toEqual({})
+    const fehler = validiereAnmeldung(
+      { ...ohne, erwachsenenkurs: 'x', elternKindKurs: 'x' },
+      HEUTE,
+    )
+    expect(Object.keys(fehler)).toEqual(['erwachsenenkurs', 'elternKindKurs'])
   })
 
   it('verlangt die Schuhgröße bei Leih-Skates', () => {
