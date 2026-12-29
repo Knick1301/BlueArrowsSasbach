@@ -36,7 +36,8 @@ const json = (request: Request, status: number, payload: unknown) =>
     },
   })
 
-const fetchIshd = async (path: string): Promise<Json | null> => {
+// 'fehlt', wenn ISHD die Adresse nicht kennt (404), null bei Störungen
+const fetchIshd = async (path: string): Promise<Json | 'fehlt' | null> => {
   try {
     const response = await fetch(ISHD_BASE + path, {
       headers: {
@@ -45,6 +46,7 @@ const fetchIshd = async (path: string): Promise<Json | null> => {
       },
       signal: AbortSignal.timeout(10_000),
     })
+    if (response.status === 404) return 'fehlt'
     if (!response.ok) return null
     return (await response.json()) as Json
   } catch {
@@ -60,7 +62,7 @@ const fetchSchedule = async (team: string, season: number) => {
 
   do {
     const data = await fetchIshd(`${basePath}?page=${page}&limit=${PAGE_LIMIT}`)
-    if (!data) return null
+    if (!data || data === 'fehlt') return data
     pages = Number(data.pages ?? 1)
     const embedded = data._embedded as { schedule?: Json[] } | undefined
     games.push(...(embedded?.schedule ?? []))
@@ -85,7 +87,7 @@ const fetchTables = async (schedule: { season: number; team: string; games: Json
   const tables = []
   for (const [href, league] of leagues) {
     const data = await fetchIshd(`${href}/tabelle.json`)
-    if (!data) return null
+    if (!data || data === 'fehlt') return null
     tables.push({
       league,
       placements: Object.values((data.placements as Json | undefined) ?? {}),
@@ -122,7 +124,12 @@ export async function GET(request: Request) {
     }
   }
 
-  const schedule = await fetchSchedule(team, season)
+  let schedule = await fetchSchedule(team, season)
+  // Ab Neujahr fehlt die neue Saison bei ISHD noch: bis sie angelegt ist, die letzte zeigen
+  if (schedule === 'fehlt' && saisonParam === null) schedule = await fetchSchedule(team, season - 1)
+  if (schedule === 'fehlt') {
+    return json(request, 404, { error: 'Diese Saison gibt es bei ISHD nicht.' })
+  }
   if (!schedule) return json(request, 502, { error: 'ISHD ist gerade nicht erreichbar.' })
   if (typ === 'spielplan') return json(request, 200, schedule)
 

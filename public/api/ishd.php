@@ -44,8 +44,10 @@ function applyCors(): void
     }
 }
 
-function fetchIshd(string $path): ?array
+// $status enthält danach den HTTP-Status von ISHD (0 = keine Antwort)
+function fetchIshd(string $path, ?int &$status = null): ?array
 {
+    $status = 0;
     $context = stream_context_create([
         'http' => [
             'method' => 'GET',
@@ -61,7 +63,8 @@ function fetchIshd(string $path): ?array
     }
 
     $statusLine = $http_response_header[0] ?? '';
-    if (!preg_match('/\s200\s/', $statusLine)) {
+    $status = preg_match('/\s(\d{3})(\s|$)/', $statusLine, $treffer) ? (int) $treffer[1] : 0;
+    if ($status !== 200) {
         return null;
     }
 
@@ -69,6 +72,8 @@ function fetchIshd(string $path): ?array
     return is_array($data) ? $data : null;
 }
 
+// ['fehlt' => true], wenn es die Saison bei ISHD nicht gibt. Wird mit gecacht, damit nicht jeder
+// Seitenaufruf erneut nachfragt.
 function fetchSchedule(string $team, int $season): ?array
 {
     $basePath = '/vereine/verein/' . CLUB_SLUG . '/' . $team . '/spielplan/' . $season . '.json';
@@ -77,9 +82,9 @@ function fetchSchedule(string $team, int $season): ?array
     $pages = 1;
 
     do {
-        $data = fetchIshd($basePath . '?page=' . $page . '&limit=' . PAGE_LIMIT);
+        $data = fetchIshd($basePath . '?page=' . $page . '&limit=' . PAGE_LIMIT, $status);
         if ($data === null) {
-            return null;
+            return $status === 404 ? ['fehlt' => true] : null;
         }
         $pages = (int) ($data['pages'] ?? 1);
         foreach ($data['_embedded']['schedule'] ?? [] as $game) {
@@ -213,11 +218,25 @@ if (!is_dir(CACHE_DIR) && !mkdir(CACHE_DIR, 0755, true) && !is_dir(CACHE_DIR)) {
     fail(500, 'Cache-Ordner konnte nicht angelegt werden.');
 }
 
-$scheduleKey = 'spielplan_' . $team . '_' . $season;
-[$schedule, $scheduleState] = cached($scheduleKey, fn () => fetchSchedule($team, $season));
+function loadSchedule(string $team, int $season): array
+{
+    return cached('spielplan_' . $team . '_' . $season, fn () => fetchSchedule($team, $season));
+}
+
+[$schedule, $scheduleState] = loadSchedule($team, $season);
+
+// Ab Neujahr fehlt die neue Saison bei ISHD noch: bis sie angelegt ist, die letzte zeigen
+if (isset($schedule['fehlt']) && !isset($_GET['saison'])) {
+    $season--;
+    [$schedule, $scheduleState] = loadSchedule($team, $season);
+}
 
 if ($schedule === null) {
     fail(502, 'ISHD ist gerade nicht erreichbar.');
+}
+
+if (isset($schedule['fehlt'])) {
+    fail(404, 'Diese Saison gibt es bei ISHD nicht.');
 }
 
 if ($typ === 'spielplan') {
