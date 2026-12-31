@@ -13,6 +13,7 @@ const beitraege = [
   { stufe: 'Passives Mitglied', preis: '10 €' },
   { stufe: 'Aktives Mitglied bis 12 Jahre (Bambini- & Schülerliga)', preis: '75 €' },
   { stufe: 'Aktives Mitglied bis 18 Jahre (Jugend- & Juniorenliga)', preis: '110 €' },
+  { stufe: 'Aktives Mitglied Damen', preis: '75 €' },
   { stufe: 'Aktives Mitglied ab 18 Jahre & Herren', preis: '185 €' },
   { stufe: 'Aktives Mitglied Herren Ligakader', preis: '190 €' },
 ]
@@ -20,19 +21,19 @@ const beitraege = [
 const downloads = [
   {
     titel: 'Mitgliedsantrag Einzelperson',
-    url: 'https://www.bluearrows.de/fileadmin/user_upload/downloads/Mitgliedsantrag_Blue_Arrows_2026.pdf',
+    url: '/downloads/Mitgliedsantrag_Blue_Arrows_2026.pdf',
   },
   {
     titel: 'Mitgliedsantrag Familienmitgliedschaft',
-    url: 'https://www.bluearrows.de/fileadmin/user_upload/downloads/Mitgliedsantrag_Familie_Blue_Arrows.pdf',
+    url: '/downloads/Mitgliedsantrag_Familie_Blue_Arrows.pdf',
   },
   {
     titel: 'Sporttauglichkeitsbescheinigung für Spielerpassantrag (Nachwuchs)',
-    url: 'https://www.bluearrows.de/fileadmin/user_upload/downloads/Sporttauglichkeitsbescheinigung_Vorlage.pdf',
+    url: '/downloads/Sporttauglichkeitsbescheinigung_Vorlage.pdf',
   },
   {
     titel: 'Vereinssatzung (Stand 27.02.2022)',
-    url: 'https://www.bluearrows.de/fileadmin/user_upload/downloads/Verein_-_Satzung_2022.pdf',
+    url: '/downloads/Verein_-_Satzung_2022.pdf',
   },
 ]
 </script>

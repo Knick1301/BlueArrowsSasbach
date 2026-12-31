@@ -44,7 +44,7 @@ const phone = computed(() => story?.value?.content.phone || '')
 
         <div class="pt-2">
           <h3 class="text-[#032650] text-sm font-black uppercase tracking-widest mb-5 text-center">
-            Anschrift
+            Anschrift der Spielstätte
           </h3>
 
           <p
@@ -100,13 +100,18 @@ const phone = computed(() => story?.value?.content.phone || '')
 
         <div class="border-t-2 border-gray-200 mt-10 lg:mt-15 pt-8">
           <h3 class="text-[#032650] text-sm font-black uppercase tracking-widest mb-5">
-            E-Mail &amp; Telefon
+            Vereinsanschrift &amp; Kontakt
           </h3>
 
           <div class="bg-[#004a87] text-white rounded-xl p-6 md:p-8 text-center">
             <p class="mb-6 font-medium leading-relaxed max-w-xl mx-auto">
               Wir freuen uns über jede Nachricht – egal ob Frage, Anregung oder Anliegen.
             </p>
+            <address class="mb-6 not-italic leading-relaxed">
+              <span class="block text-lg font-bold">Daniel Bühler</span>
+              <span class="block">1. Vorsitzender</span>
+              <span class="block mt-2">Bühler Straße 25, 77880 Sasbach</span>
+            </address>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
               <a
                 :href="`mailto:${email}`"

@@ -264,7 +264,7 @@ const trainingsByTeam = computed(() => {
               {{ story?.content?.fullyBooked ? 'Zur Warteliste' : 'Online anmelden' }}
             </router-link>
             <a
-              href="https://www.bluearrows.de/fileadmin/user_upload/downloads/Anmeldung-Inline-Skating-Laufschule.pdf"
+              href="/downloads/Anmeldung-Inline-Skating-Laufschule.pdf"
               target="_blank"
               class="text-center border-1 border-gray-200 text-gray-700 px-4 py-2 rounded font-bold hover:bg-gray-100 transition-colors text-sm"
             >
