@@ -100,7 +100,7 @@ const { open: openLightbox } = useLightbox()
                   {{ erfolg.jahr }}
                 </span>
                 <span class="relative block text-xs font-black leading-tight mt-1">
-                  {{ erfolg.title }}
+                  {{ erfolg.title?.replace(/^\d+\.\s*/, '') }}
                 </span>
               </div>
             </div>
