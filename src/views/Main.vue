@@ -8,6 +8,7 @@ import basLogo from '@/assets/BASlogo.webp'
 import GameCard from '@/components/GameCard.vue'
 import { sortTeams, type StoryblokBlok } from '@/utils/games'
 import { useIshdGamesForTeams } from '@/composables/useIshd'
+import { ladeSpieleAusTerminen, type SpielEintrag } from '@/composables/useTermine'
 import { gameDate, ishdTeamsFromStories, isHomeGame, isUpcoming, logoUrl } from '@/utils/ishd'
 
 import { Swiper, SwiperSlide } from 'swiper/vue'
@@ -75,6 +76,7 @@ const storyblokApi = useStoryblokApi()
 let story: Awaited<ReturnType<typeof useStoryblok>> | null = null
 let newsData: { stories: unknown[] } | null = null
 let teamStoriesData: { stories: unknown[] } | null = null
+let spieleAusTerminen: SpielEintrag[] = []
 
 try {
   story = await useStoryblok('home', { version: STORYBLOK_VERSION })
@@ -95,6 +97,8 @@ try {
     per_page: 100,
   })
   teamStoriesData = teamStoriesResponse.data
+
+  spieleAusTerminen = await ladeSpieleAusTerminen()
 } catch (e) {
   console.error('Storyblok-Story "home" konnte nicht geladen werden.', e)
 }
@@ -103,9 +107,25 @@ const ishdTeams = ishdTeamsFromStories((teamStoriesData?.stories ?? []) as Story
 const { games: ishdGames } = useIshdGamesForTeams(ishdTeams)
 
 const upcomingGames = computed(() =>
-  ishdGames.value
-    .filter(({ game }) => isUpcoming(game))
-    .sort((a, b) => gameDate(a.game).getTime() - gameDate(b.game).getTime()),
+  [
+    ...ishdGames.value
+      .filter(({ game }) => isUpcoming(game))
+      .map(
+        ({ game, label }): SpielEintrag => ({
+          id: `ishd-${game.id}`,
+          start: gameDate(game),
+          label,
+          datum: game.date_time,
+          heim: game.home_team.full_name,
+          gast: game.away_team.full_name,
+          heimLogo: logoUrl(game.home_team),
+          gastLogo: logoUrl(game.away_team),
+          ort: game.venue,
+          heimspiel: isHomeGame(game),
+        }),
+      ),
+    ...spieleAusTerminen,
+  ].sort((a, b) => a.start.getTime() - b.start.getTime()),
 )
 
 const teamOptions = computed(() => [
@@ -324,10 +344,10 @@ const spieleBreakpoints = computed(() => {
                 :navigation="{ prevEl: '.swiper-prev-custom', nextEl: '.swiper-next-custom' }"
                 :key="filteredGames.length"
                 class="w-full h-auto min-[1550px]:max-[1799px]:min-h-full min-[1800px]:h-full! overflow-hidden">
-                <swiper-slide v-for="{ game, label } in filteredGames" :key="game.id">
-                  <GameCard :date="game.date_time" :home-team="game.home_team.full_name"
-                    :away-team="game.away_team.full_name" :homeLogo="logoUrl(game.home_team)"
-                    :awayLogo="logoUrl(game.away_team)" :venue="game.venue" :home="isHomeGame(game)" :team="label"
+                <swiper-slide v-for="spiel in filteredGames" :key="spiel.id">
+                  <GameCard :date="spiel.datum" :time="spiel.uhrzeit" :home-team="spiel.heim" :away-team="spiel.gast"
+                    :homeLogo="spiel.heimLogo" :awayLogo="spiel.gastLogo" :venue="spiel.ort" :home="spiel.heimspiel"
+                    :team="spiel.label"
                     class="shadow-sm border border-gray-200 rounded-xl hover:-translate-y-1 hover:shadow-md transition-all" />
                 </swiper-slide>
               </swiper>

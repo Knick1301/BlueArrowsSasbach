@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ladeTermine } from '../useTermine'
+import { ladeSpieleAusTerminen, ladeTermine } from '../useTermine'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn<(pfad: string) => Promise<unknown>>() }))
 
@@ -119,5 +119,60 @@ describe('ladeTermine', () => {
       ['Burgerista', 'Burgertag', '11. Juli – 12. Juli 2027'],
       ['Ferienprogramm', 'Ferienprogramm', '2. August – 6. August 2027 · 09:00 bis 12:00 Uhr'],
     ])
+  })
+})
+
+describe('ladeSpieleAusTerminen', () => {
+  const spiel = { ...turnier, title: 'Kirrweiler Knights vs. Blue Arrows Sasbach' }
+
+  it('teilt den Titel bei „vs.“ in Heim und Gast', async () => {
+    mitTerminen(spiel, { ...spiel, title: 'Blue Arrows Sasbach vs Kirrweiler Knights' })
+    const [auswaerts, heim] = await ladeSpieleAusTerminen()
+    expect(auswaerts).toMatchObject({
+      label: 'Turnier',
+      heim: 'Kirrweiler Knights',
+      gast: 'Blue Arrows Sasbach',
+      uhrzeit: '10:00 Uhr',
+      ort: 'Sasbach',
+      heimspiel: false,
+    })
+    expect(auswaerts?.heimLogo).toBeUndefined()
+    expect(auswaerts?.gastLogo).toBeTruthy()
+    expect(heim?.heimspiel).toBe(true)
+  })
+
+  it('zeigt Turniere auch ohne Gegner', async () => {
+    mitTerminen(turnier)
+    const [eintrag] = await ladeSpieleAusTerminen()
+    expect(eintrag).toMatchObject({ heim: 'Sommerturnier', heimspiel: false })
+    expect(eintrag?.gast).toBeUndefined()
+  })
+
+  it('nimmt Freundschafts- und Pokalspiele, aber keine Vereinsfeste', async () => {
+    mitTerminen(
+      { ...spiel, category: 'freundschaftsspiel' },
+      { ...spiel, category: 'pokalspiel' },
+      { ...spiel, category: '' },
+      { ...turnier, title: 'Sommerfest', category: 'vereinsfest' },
+      { ...turnier, title: 'Versammlung', category: '' },
+    )
+    expect((await ladeSpieleAusTerminen()).map((s) => s.label)).toEqual([
+      'Freundschaftsspiel',
+      'Pokalspiel',
+      'Spiel',
+    ])
+  })
+
+  it('zeigt Spiele bis zum letzten Tag und danach nicht mehr', async () => {
+    mitTerminen({ ...turnier, dateEnd: '2027-07-05 16:00', time: '' })
+    vi.setSystemTime(new Date(2027, 6, 5, 20))
+    expect((await ladeSpieleAusTerminen())[0]?.uhrzeit).toBe('')
+    vi.setSystemTime(new Date(2027, 6, 6, 8))
+    expect(await ladeSpieleAusTerminen()).toEqual([])
+  })
+
+  it('bleibt leer, wenn die Story fehlt', async () => {
+    mitStories({})
+    expect(await ladeSpieleAusTerminen()).toEqual([])
   })
 })

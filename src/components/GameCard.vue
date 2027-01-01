@@ -1,8 +1,10 @@
 <script setup lang="ts">
 defineProps<{
   date: string
+  /** Ersetzt die Uhrzeit aus dem Datum, leer blendet sie aus */
+  time?: string
   homeTeam: string
-  awayTeam: string
+  awayTeam?: string
   homeLogo?: string
   awayLogo?: string
   venue?: string
@@ -59,9 +61,14 @@ const formatTime = (dateStr: string) => {
         </div>
       </div>
 
-      <div class="text-[0.8rem] lg:text-sm 3xl:text-base! text-gray-500 font-bold shrink-0">vs</div>
+      <div
+        v-if="awayTeam"
+        class="text-[0.8rem] lg:text-sm 3xl:text-base! text-gray-500 font-bold shrink-0"
+      >
+        vs
+      </div>
 
-      <div class="flex-1 min-w-0 flex flex-col items-center justify-center">
+      <div v-if="awayTeam" class="flex-1 min-w-0 flex flex-col items-center justify-center">
         <img
           v-if="awayLogo"
           :src="awayLogo"
@@ -77,7 +84,7 @@ const formatTime = (dateStr: string) => {
     <div class="shrink-0 mt-1.5">
       <hr class="mb-1.5 border-gray-100" />
       <div class="text-[0.8rem] lg:text-[0.85rem] 3xl:text-base! font-medium text-gray-800 whitespace-nowrap">
-        {{ formatDate(date) }} | {{ formatTime(date) }} Uhr
+        {{ [formatDate(date), time ?? `${formatTime(date)} Uhr`].filter(Boolean).join(' | ') }}
       </div>
       <div
         v-if="venue"

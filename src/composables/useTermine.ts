@@ -4,6 +4,7 @@ import { STORYBLOK_VERSION } from '@/storyblok'
 import { loadGamesForTeams, type LabeledGame } from '@/composables/useIshd'
 import { ishdTeamsFromStories, isHomeGame, isUpcoming, logoUrl, type TeamStory } from '@/utils/ishd'
 import { parseStoryblokDatum, terminBild, type StoryblokBild } from '@/utils/disco'
+import basLogo from '@/assets/BASlogo.webp'
 
 type RawDate = Record<string, unknown>
 
@@ -29,6 +30,26 @@ export interface TerminEintrag {
   bild?: string
   to?: RouteLocationRaw
 }
+
+/** Spiel für „Nächste Spiele“ auf der Startseite, von ISHD oder aus den Terminen */
+export interface SpielEintrag {
+  id: string
+  start: Date
+  label: string
+  datum: string
+  /** Fehlt bei ISHD-Spielen, dort steht die Uhrzeit im Datum. Leer: noch keine Uhrzeit bekannt */
+  uhrzeit?: string
+  heim: string
+  /** Fehlt bei Turnieren ohne festen Gegner */
+  gast?: string
+  heimLogo?: string
+  gastLogo?: string
+  ort?: string
+  heimspiel: boolean
+}
+
+// Arten von Terminen, die als Spiel zählen. Andere zählen nur mit „vs.“ im Titel.
+const SPIEL_ARTEN = ['turnier', 'freundschaftsspiel', 'pokalspiel', 'pokal', 'testspiel']
 
 export const KATEGORIE_REIHENFOLGE = ['Heimspiele', 'Inline Disco', 'Burgerista', 'Ferienprogramm']
 
@@ -101,6 +122,11 @@ const countdownText = (start: Date): string | undefined => {
   return undefined
 }
 
+const uhrzeitText = (raw: RawDate) => {
+  const uhrzeit = feld(raw, 'time', 'uhrzeit')
+  return uhrzeit && !/uhr/i.test(uhrzeit) ? `${uhrzeit} Uhr` : (uhrzeit ?? '')
+}
+
 const zeitraumText = (start: Date, ende: Date) =>
   `${start.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} – ${ende.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}`
 
@@ -118,11 +144,10 @@ const eventTermin = (
 
   const eigenesBild = (raw.image ?? raw.bild) as StoryblokBild | undefined
   const mehrtaegig = ende !== null && ende.toDateString() !== start.toDateString()
-  const uhrzeit = feld(raw, 'time', 'uhrzeit')
   const ort = feld(raw, 'location', 'standort')
   const beschreibung = [
     mehrtaegig ? zeitraumText(start, ende) : wochentag(start),
-    uhrzeit && !/uhr/i.test(uhrzeit) ? `${uhrzeit} Uhr` : (uhrzeit ?? ''),
+    uhrzeitText(raw),
     ort ?? '',
   ]
     .filter(Boolean)
@@ -187,6 +212,46 @@ const heimspielTermin = ({ game, label, teamPath }: LabeledGame): TerminEintrag 
     logo: logoUrl(game.away_team),
     to: teamPath,
   }
+}
+
+const istUnserTeam = (name: string) => /sasbach|blue\s*arrows/i.test(name)
+
+const spielAusTermin = (raw: RawDate, index: number): SpielEintrag | null => {
+  const datum = feld(raw, 'date')
+  const start = parseDatum(datum)
+  const ende = parseDatum(feld(raw, 'dateEnd')) ?? start
+  if (!datum || !start || !ende || ende < heuteFrueh()) return null
+
+  const art = kategorieName(raw)
+  const titel = feld(raw, 'title')?.trim() || art
+  const [heim = titel, gast, ...rest] = titel.split(/\s+vs\.?\s+/i)
+  const mitGegner = !!gast && rest.length === 0
+  if (!mitGegner && !SPIEL_ARTEN.includes(art.toLowerCase())) return null
+
+  const bild = (raw.image as StoryblokBild | undefined)?.filename || undefined
+  const logo = (team: string) => (istUnserTeam(team) ? basLogo : bild)
+
+  return {
+    id: `termin-${index}`,
+    start,
+    label: art === 'Sonstiges' ? 'Spiel' : art,
+    datum,
+    uhrzeit: uhrzeitText(raw),
+    heim: mitGegner ? heim : titel,
+    gast: mitGegner ? gast : undefined,
+    heimLogo: mitGegner ? logo(heim) : (bild ?? basLogo),
+    gastLogo: mitGegner ? logo(gast) : undefined,
+    ort: feld(raw, 'location'),
+    heimspiel: mitGegner && istUnserTeam(heim),
+  }
+}
+
+/** Freundschaftsspiele, Pokalspiele und Turniere aus den allgemeinen Terminen */
+export const ladeSpieleAusTerminen = async (): Promise<SpielEintrag[]> => {
+  const { dates } = await ladeDates(useStoryblokApi(), 'aktuelles/termine', 'termine')
+  return dates
+    .map(spielAusTermin)
+    .filter((spiel): spiel is SpielEintrag => spiel !== null)
 }
 
 export const ladeTermine = async (): Promise<TerminEintrag[]> => {
