@@ -281,8 +281,9 @@ const kaderGruppen = computed(() =>
 
         <div class="order-3 xl:order-4 xl:col-span-2">
           <IshdTabelle
-            :tables="tables.data.value?.tables ?? []"
-            :season="tables.data.value?.season"
+            v-model:season="tables.season.value"
+            :tables="tables.tables.value"
+            :seasons="tables.seasons.value"
             :loading="tables.loading.value"
             :error="tables.error.value"
           />
