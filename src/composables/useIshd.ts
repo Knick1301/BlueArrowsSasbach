@@ -12,7 +12,10 @@ const request = <T>(typ: 'spielplan' | 'tabelle', team: string, saison?: number)
     const url =
       `${API_URL}?typ=${typ}&team=${encodeURIComponent(team)}` + (saison ? `&saison=${saison}` : '')
     pending = fetch(url).then(async (response) => {
-      if (!response.ok) throw new Error(`ISHD-Proxy antwortet mit ${response.status}`)
+      if (!response.ok) {
+        const fehler = new Error(`ISHD-Proxy antwortet mit ${response.status}`)
+        throw Object.assign(fehler, { status: response.status })
+      }
       return (await response.json()) as T
     })
     pending.catch(() => requests.delete(key))
@@ -49,52 +52,50 @@ export const useIshdSchedule = (team: MaybeRefOrGetter<string | undefined>) => {
 
 const FRUEHERE_SAISONS = 3
 
-// Tabellen der aktuellen und der letzten Saisons, zur Auswahl stehen nur Jahre mit Tabelle.
-// Vorausgewählt ist das neueste, am Jahresanfang also noch das letzte.
+// Tabellen der aktuellen und der letzten Saisons. Die aktuelle steht immer zur Auswahl und ist
+// vorausgewählt, auch wenn sie noch keine Tabelle hat, frühere Jahre nur mit Tabelle.
 export const useIshdTables = (team: MaybeRefOrGetter<string | undefined>) => {
+  const jahr = new Date().getFullYear()
   const alle = shallowRef<IshdTables[]>([])
-  const auswahl = ref<number>()
+  const season = ref(jahr)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
   watchEffect(async () => {
     const current = toValue(team)
     alle.value = []
-    auswahl.value = undefined
+    season.value = jahr
     error.value = null
     loading.value = !!current
     if (!current) return
 
-    const jahr = new Date().getFullYear()
-    const lade = async (saisons: number[]) => {
-      const antworten = await Promise.allSettled(
-        saisons.map((saison) => request<IshdTables>('tabelle', current, saison)),
-      )
-      if (toValue(team) !== current) return false
-      const mitTabelle = antworten.flatMap((antwort) =>
-        antwort.status === 'fulfilled' && antwort.value.tables.length ? [antwort.value] : [],
-      )
-      alle.value = [...alle.value, ...mitTabelle]
-      return antworten.some((antwort) => antwort.status === 'fulfilled')
-    }
+    const lade = (saison: number) => request<IshdTables>('tabelle', current, saison)
 
     // Erst die aktuelle Saison, damit sie nicht auf die alten warten muss
-    const aktuelleDa = await lade([jahr])
+    const [aktuelle] = await Promise.allSettled([lade(jahr)])
     if (toValue(team) !== current) return
-    const fruehereDa = await lade(Array.from({ length: FRUEHERE_SAISONS }, (_, i) => jahr - 1 - i))
-    if (toValue(team) !== current) return
-
-    if (!aktuelleDa && !fruehereDa) error.value = 'Daten von ISHD konnten nicht geladen werden.'
+    if (aktuelle.status === 'fulfilled') alle.value = [aktuelle.value]
+    // 404: ISHD hat die Saison noch nicht angelegt
+    else if (aktuelle.reason?.status !== 404)
+      error.value = 'Daten von ISHD konnten nicht geladen werden.'
     loading.value = false
+
+    const fruehere = await Promise.allSettled(
+      Array.from({ length: FRUEHERE_SAISONS }, (_, i) => lade(jahr - 1 - i)),
+    )
+    if (toValue(team) !== current) return
+    alle.value = [
+      ...alle.value,
+      ...fruehere.flatMap((antwort) =>
+        antwort.status === 'fulfilled' && antwort.value.tables.length ? [antwort.value] : [],
+      ),
+    ]
   })
 
-  const seasons = computed(() => alle.value.map((eintrag) => eintrag.season))
-  const season = computed({
-    get: () => auswahl.value ?? seasons.value[0],
-    set: (wert) => {
-      auswahl.value = wert
-    },
-  })
+  const seasons = computed(() => [
+    jahr,
+    ...alle.value.map((eintrag) => eintrag.season).filter((saison) => saison !== jahr),
+  ])
   const tables = computed(
     () => alle.value.find((eintrag) => eintrag.season === season.value)?.tables ?? [],
   )

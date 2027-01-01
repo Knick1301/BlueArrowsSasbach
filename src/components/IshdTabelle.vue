@@ -52,7 +52,9 @@ const hasTies = (table: IshdTable) => table.placements.some((row) => row.total.t
       {{ error }}
     </p>
     <p v-else-if="!tables.length" class="py-12 text-center text-gray-600 italic text-xs">
-      Keine Tabelle vorhanden.
+      {{
+        season ? `Für die Saison ${season} gibt es noch keine Tabelle.` : 'Keine Tabelle vorhanden.'
+      }}
     </p>
 
     <div v-for="table in tables" :key="table.league.code" class="mb-6 last:mb-0">

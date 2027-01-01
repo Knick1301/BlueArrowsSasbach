@@ -49,29 +49,32 @@ describe('useIshdTables', () => {
     expect(tables.value[0]?.league.name).toBe('Liga 2025')
   })
 
-  it('wählt am Jahresanfang die letzte Saison und lässt Jahre ohne Tabelle weg', async () => {
+  it('startet auch ohne Tabelle mit der aktuellen Saison', async () => {
     mitSaisons({ 2027: 0, 2026: 2, 2025: 404, 2024: 1 })
     const { seasons, season, tables, error } = await lade()
-    expect(seasons.value).toEqual([2026, 2024])
-    expect(season.value).toBe(2026)
-    expect(tables.value).toHaveLength(2)
-    expect(error.value).toBeNull()
-  })
-
-  it('meldet einen Fehler nur, wenn gar nichts geladen werden konnte', async () => {
-    mitSaisons({ 2027: 502, 2026: 502, 2025: 502, 2024: 502 })
-    const { seasons, season, error, loading } = await lade()
-    expect(seasons.value).toEqual([])
-    expect(season.value).toBeUndefined()
-    expect(error.value).toContain('ISHD')
-    expect(loading.value).toBe(false)
-  })
-
-  it('bleibt ohne Fehler leer, wenn ein Team noch nie eine Tabelle hatte', async () => {
-    mitSaisons({ 2027: 0, 2026: 0, 2025: 0, 2024: 0 })
-    const { tables, error } = await lade()
+    expect(seasons.value).toEqual([2027, 2026, 2024])
+    expect(season.value).toBe(2027)
     expect(tables.value).toEqual([])
     expect(error.value).toBeNull()
+
+    season.value = 2026
+    expect(tables.value).toHaveLength(2)
+  })
+
+  it('zeigt keinen Fehler, wenn ISHD die Saison noch nicht kennt', async () => {
+    mitSaisons({ 2026: 1 })
+    const { seasons, season, error } = await lade()
+    expect(seasons.value).toEqual([2027, 2026])
+    expect(season.value).toBe(2027)
+    expect(error.value).toBeNull()
+  })
+
+  it('meldet einen Fehler, wenn ISHD nicht erreichbar ist', async () => {
+    mitSaisons({ 2027: 502, 2026: 502, 2025: 502, 2024: 502 })
+    const { seasons, error, loading } = await lade()
+    expect(seasons.value).toEqual([2027])
+    expect(error.value).toContain('ISHD')
+    expect(loading.value).toBe(false)
   })
 
   it('setzt die Auswahl beim Wechsel des Teams zurück', async () => {
