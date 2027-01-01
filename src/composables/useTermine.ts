@@ -4,6 +4,7 @@ import { STORYBLOK_VERSION } from '@/storyblok'
 import { loadGamesForTeams, type LabeledGame } from '@/composables/useIshd'
 import { ishdTeamsFromStories, isHomeGame, isUpcoming, logoUrl, type TeamStory } from '@/utils/ishd'
 import { parseStoryblokDatum, terminBild, type StoryblokBild } from '@/utils/disco'
+import { resizeImage } from '@/utils/methods'
 import basLogo from '@/assets/BASlogo.webp'
 
 type RawDate = Record<string, unknown>
@@ -130,6 +131,28 @@ const uhrzeitText = (raw: RawDate) => {
 const zeitraumText = (start: Date, ende: Date) =>
   `${start.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })} – ${ende.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' })}`
 
+const istUnserTeam = (name: string) => /sasbach|blue\s*arrows/i.test(name)
+
+const teamLogo = (raw: RawDate, name: string, feldName: 'logoHeim' | 'logoGast') => {
+  const eigenes = (raw[feldName] as StoryblokBild | undefined)?.filename
+  if (eigenes) return resizeImage(eigenes, 200)
+  return istUnserTeam(name) ? basLogo : undefined
+}
+
+// Titel wie „Kirrweiler Knights vs. Blue Arrows Sasbach“ in Heim und Gast teilen
+const paarung = (raw: RawDate) => {
+  const teams = (feld(raw, 'title') ?? '').trim().split(/\s+vs\.?\s+/i)
+  const [heim, gast] = teams
+  if (!heim || !gast || teams.length !== 2) return null
+  return {
+    heim,
+    gast,
+    heimLogo: teamLogo(raw, heim, 'logoHeim'),
+    gastLogo: teamLogo(raw, gast, 'logoGast'),
+    heimspiel: istUnserTeam(heim),
+  }
+}
+
 const eventTermin = (
   raw: RawDate,
   id: string,
@@ -143,6 +166,7 @@ const eventTermin = (
   if (!start || (ende ?? start) < heuteFrueh()) return null
 
   const eigenesBild = (raw.image ?? raw.bild) as StoryblokBild | undefined
+  const teams = paarung(raw)
   const mehrtaegig = ende !== null && ende.toDateString() !== start.toDateString()
   const ort = feld(raw, 'location', 'standort')
   const beschreibung = [
@@ -162,6 +186,9 @@ const eventTermin = (
     monat: monatKurz(start),
     beschreibung,
     countdown: countdownText(start),
+    heim: teams?.heim,
+    gast: teams?.gast,
+    logo: teams?.heimspiel ? teams.gastLogo : teams?.heimLogo,
     // Allgemeine Termine haben nur ein Bild (image), Discos eines je Format
     bild: terminBild(raw, 'quer', eigenesBild?.filename ? eigenesBild : fallbackBild),
     to,
@@ -214,8 +241,6 @@ const heimspielTermin = ({ game, label, teamPath }: LabeledGame): TerminEintrag 
   }
 }
 
-const istUnserTeam = (name: string) => /sasbach|blue\s*arrows/i.test(name)
-
 const spielAusTermin = (raw: RawDate, index: number): SpielEintrag | null => {
   const datum = feld(raw, 'date')
   const start = parseDatum(datum)
@@ -224,12 +249,10 @@ const spielAusTermin = (raw: RawDate, index: number): SpielEintrag | null => {
 
   const art = kategorieName(raw)
   const titel = feld(raw, 'title')?.trim() || art
-  const [heim = titel, gast, ...rest] = titel.split(/\s+vs\.?\s+/i)
-  const mitGegner = !!gast && rest.length === 0
-  if (!mitGegner && !SPIEL_ARTEN.includes(art.toLowerCase())) return null
+  const teams = paarung(raw)
+  if (!teams && !SPIEL_ARTEN.includes(art.toLowerCase())) return null
 
   const bild = (raw.image as StoryblokBild | undefined)?.filename || undefined
-  const logo = (team: string) => (istUnserTeam(team) ? basLogo : bild)
 
   return {
     id: `termin-${index}`,
@@ -237,21 +260,19 @@ const spielAusTermin = (raw: RawDate, index: number): SpielEintrag | null => {
     label: art === 'Sonstiges' ? 'Spiel' : art,
     datum,
     uhrzeit: uhrzeitText(raw),
-    heim: mitGegner ? heim : titel,
-    gast: mitGegner ? gast : undefined,
-    heimLogo: mitGegner ? logo(heim) : (bild ?? basLogo),
-    gastLogo: mitGegner ? logo(gast) : undefined,
     ort: feld(raw, 'location'),
-    heimspiel: mitGegner && istUnserTeam(heim),
+    ...(teams ?? {
+      heim: titel,
+      heimLogo: bild ? resizeImage(bild, 200) : basLogo,
+      heimspiel: false,
+    }),
   }
 }
 
 /** Freundschaftsspiele, Pokalspiele und Turniere aus den allgemeinen Terminen */
 export const ladeSpieleAusTerminen = async (): Promise<SpielEintrag[]> => {
   const { dates } = await ladeDates(useStoryblokApi(), 'aktuelles/termine', 'termine')
-  return dates
-    .map(spielAusTermin)
-    .filter((spiel): spiel is SpielEintrag => spiel !== null)
+  return dates.map(spielAusTermin).filter((spiel): spiel is SpielEintrag => spiel !== null)
 }
 
 export const ladeTermine = async (): Promise<TerminEintrag[]> => {

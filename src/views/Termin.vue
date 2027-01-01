@@ -173,7 +173,7 @@ const chipKlasse = (aktiv: boolean) => [
         </div>
 
         <div class="md:w-3/5 p-8 lg:p-10 flex flex-col bg-[#004a87] text-white">
-          <div class="flex items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span class="text-gray-300 font-bold text-sm uppercase tracking-wider">
               {{ hero.kategorie }}
             </span>

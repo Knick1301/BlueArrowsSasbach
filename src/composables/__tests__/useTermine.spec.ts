@@ -141,6 +141,24 @@ describe('ladeSpieleAusTerminen', () => {
     expect(heim?.heimspiel).toBe(true)
   })
 
+  it('nimmt die Logos der Teams, bei uns sonst das Vereinslogo', async () => {
+    const logo = (name: string) => ({ filename: `https://a.storyblok.com/f/1/${name}.png` })
+    mitTerminen(
+      { ...spiel, logoHeim: logo('kirrweiler'), logoGast: { filename: '' } },
+      { ...spiel, logoHeim: logo('kirrweiler'), logoGast: logo('anderes') },
+    )
+    const [ohne, mit] = await ladeSpieleAusTerminen()
+    expect(ohne?.heimLogo).toContain('kirrweiler.png')
+    expect(ohne?.gastLogo).toMatch(/BASlogo/)
+    expect(mit?.gastLogo).toContain('anderes.png')
+    // Auf der Terminseite steht das Logo des Gegners
+    expect((await ladeTermine())[0]).toMatchObject({
+      heim: 'Kirrweiler Knights',
+      gast: 'Blue Arrows Sasbach',
+      logo: ohne?.heimLogo,
+    })
+  })
+
   it('zeigt Turniere auch ohne Gegner', async () => {
     mitTerminen(turnier)
     const [eintrag] = await ladeSpieleAusTerminen()
