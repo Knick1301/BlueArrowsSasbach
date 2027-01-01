@@ -30,4 +30,16 @@ describe('IshdSpielplan', () => {
     await knopf?.trigger('click')
     expect(wrapper.text()).toContain('Gegner')
   })
+
+  it('zeigt in früheren Saisons gleich die Ergebnisse, ohne Umschalter', async () => {
+    const wrapper = mount(IshdSpielplan, {
+      props: { games: [], season: new Date().getFullYear(), seasons: [2027, 2020] },
+    })
+    expect(wrapper.text()).toContain('gibt es noch keine Spiele')
+    expect(wrapper.text()).toContain('Nächste')
+
+    await wrapper.setProps({ season: 2020, games: [gespielt] })
+    expect(wrapper.text()).toContain('Gegner')
+    expect(wrapper.text()).not.toContain('Nächste')
+  })
 })

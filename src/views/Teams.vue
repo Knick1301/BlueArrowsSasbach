@@ -83,6 +83,16 @@ const tables = useIshdTables(ishdTeam)
 
 const games = computed(() => schedule.data.value?.games ?? [])
 
+// Spielplan und Tabelle zeigen dieselbe Saison. Nächstes und letztes Spiel bleiben bei der aktuellen.
+const aktuellesJahr = new Date().getFullYear()
+const gewaehlterPlan = useIshdSchedule(ishdTeam, () =>
+  tables.season.value === aktuellesJahr ? undefined : tables.season.value,
+)
+const gewaehlteSpiele = computed(() => {
+  const plan = gewaehlterPlan.data.value
+  return plan?.season === tables.season.value ? plan.games : []
+})
+
 const nextGame = computed(
   () =>
     games.value
@@ -273,9 +283,11 @@ const kaderGruppen = computed(() =>
       <template v-if="ishdTeam">
         <div class="order-2 xl:order-3 xl:col-span-3">
           <IshdSpielplan
-            :games="games"
-            :loading="schedule.loading.value"
-            :error="schedule.error.value"
+            v-model:season="tables.season.value"
+            :seasons="tables.seasons.value"
+            :games="gewaehlteSpiele"
+            :loading="gewaehlterPlan.loading.value"
+            :error="gewaehlterPlan.error.value"
           />
         </div>
 

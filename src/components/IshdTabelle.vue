@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SaisonWahl from '@/components/SaisonWahl.vue'
 import type { IshdPlacement, IshdTable } from '@/types/ishd'
 import { isOurTeam, logoUrl } from '@/utils/ishd'
 
@@ -25,24 +26,7 @@ const hasTies = (table: IshdTable) => table.placements.some((row) => row.total.t
         <div class="w-2 h-6 bg-[#032650] rounded-full"></div>
         <h3 class="font-bold text-[#032650] uppercase tracking-widest text-sm">Ligatabelle</h3>
       </div>
-      <label
-        v-if="seasons && seasons.length > 1"
-        class="flex items-center gap-2 text-[13px] text-gray-600 font-bold uppercase tracking-tighter"
-      >
-        Saison
-        <select
-          v-model="season"
-          class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-base sm:text-sm text-[#032650] font-bold cursor-pointer hover:border-[#032650] transition-colors"
-        >
-          <option v-for="jahr in seasons" :key="jahr" :value="jahr">{{ jahr }}</option>
-        </select>
-      </label>
-      <span
-        v-else-if="season"
-        class="text-[13px] text-gray-600 font-bold uppercase tracking-tighter"
-      >
-        Saison {{ season }}
-      </span>
+      <SaisonWahl v-model="season" :seasons="seasons" />
     </div>
 
     <p v-if="loading && !tables.length" class="py-12 text-center text-gray-400 text-xs">

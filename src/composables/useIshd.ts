@@ -24,26 +24,32 @@ const request = <T>(typ: 'spielplan' | 'tabelle', team: string, saison?: number)
   return pending
 }
 
-export const useIshdSchedule = (team: MaybeRefOrGetter<string | undefined>) => {
+// Ohne saison die aktuelle, am Jahresanfang eventuell noch die vom Vorjahr (siehe Proxy)
+export const useIshdSchedule = (
+  team: MaybeRefOrGetter<string | undefined>,
+  saison?: MaybeRefOrGetter<number | undefined>,
+) => {
   const data = shallowRef<IshdSchedule | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
   watchEffect(async () => {
     const current = toValue(team)
+    const jahr = toValue(saison)
+    const nochAktuell = () => toValue(team) === current && toValue(saison) === jahr
     data.value = null
     error.value = null
     if (!current) return
 
     loading.value = true
     try {
-      const result = await request<IshdSchedule>('spielplan', current)
-      if (toValue(team) === current) data.value = result
+      const result = await request<IshdSchedule>('spielplan', current, jahr)
+      if (nochAktuell()) data.value = result
     } catch (e) {
       console.error(`ISHD-Spielplan für "${current}" konnte nicht geladen werden.`, e)
-      if (toValue(team) === current) error.value = 'Daten von ISHD konnten nicht geladen werden.'
+      if (nochAktuell()) error.value = 'Daten von ISHD konnten nicht geladen werden.'
     } finally {
-      if (toValue(team) === current) loading.value = false
+      if (nochAktuell()) loading.value = false
     }
   })
 

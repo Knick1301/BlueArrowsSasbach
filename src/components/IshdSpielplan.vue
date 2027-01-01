@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import SaisonWahl from '@/components/SaisonWahl.vue'
 import type { IshdGame } from '@/types/ishd'
 import {
   formatGameDate,
@@ -15,9 +16,11 @@ import {
 
 const props = defineProps<{
   games: IshdGame[]
+  seasons?: number[]
   loading?: boolean
   error?: string | null
 }>()
+const season = defineModel<number>('season')
 
 const VISIBLE = 5
 
@@ -25,6 +28,9 @@ const tab = ref<'next' | 'prev'>('next')
 const showAll = ref(false)
 
 const now = new Date()
+
+// In früheren Saisons gibt es nur noch Ergebnisse
+const frueher = computed(() => !!season.value && season.value < now.getFullYear())
 
 const upcoming = computed(() =>
   props.games
@@ -38,14 +44,11 @@ const past = computed(() =>
     .sort((a, b) => gameDate(b).getTime() - gameDate(a).getTime()),
 )
 
-watch(
-  () => props.games,
-  () => {
-    // Immer mit „Nächste“ starten, auch wenn gerade keine Spiele anstehen
-    tab.value = 'next'
-    showAll.value = false
-  },
-)
+watch([() => props.games, frueher], () => {
+  // Immer mit „Nächste“ starten, auch wenn gerade keine Spiele anstehen
+  tab.value = frueher.value ? 'prev' : 'next'
+  showAll.value = false
+})
 
 const list = computed(() => (tab.value === 'next' ? upcoming.value : past.value))
 const displayed = computed(() => (showAll.value ? list.value : list.value.slice(0, VISIBLE)))
@@ -64,21 +67,25 @@ const resultClass = (game: IshdGame) => {
 }
 
 const emptyText = computed(() =>
-  tab.value === 'next' ? 'Keine anstehenden Spiele.' : 'Noch keine Spiele gespielt.',
+  season.value && !props.games.length
+    ? `Für die Saison ${season.value} gibt es noch keine Spiele.`
+    : tab.value === 'next'
+      ? 'Keine anstehenden Spiele.'
+      : 'Noch keine Spiele gespielt.',
 )
 </script>
 
 <template>
   <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-gray-200 h-full flex flex-col">
     <div
-      class="flex flex-wrap items-center justify-between gap-y-3 mb-6 border-b border-gray-100 pb-4"
+      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 mb-6 border-b border-gray-100 pb-4"
     >
-      <div class="flex items-center gap-3">
+      <div class="mr-auto flex items-center gap-3">
         <div class="w-2 h-6 bg-[#032650] rounded-full"></div>
         <h3 class="font-bold text-[#032650] uppercase tracking-widest text-sm">Spielplan</h3>
       </div>
 
-      <span class="flex space-x-1 bg-gray-100 p-1 rounded-lg">
+      <span v-if="!frueher" class="order-2 flex space-x-1 bg-gray-100 p-1 rounded-lg">
         <button
           v-for="option in [
             { key: 'prev', label: 'Ergebnisse' },
@@ -97,6 +104,7 @@ const emptyText = computed(() =>
           {{ option.label }}
         </button>
       </span>
+      <SaisonWahl v-model="season" :seasons="seasons" class="sm:order-3" />
     </div>
 
     <div class="overflow-x-auto rounded-xl border border-gray-100 flex-grow">
