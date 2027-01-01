@@ -70,20 +70,26 @@ const closeMenu = () => {
 }
 
 const headerLogo = ref<HTMLElement | null>(null)
-
-// Auf der Startseite führt der Link nirgendwohin, deshalb dort nach oben scrollen
-const nachOben = () => {
-  if (route.path === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
-}
+const footerLogo = ref<HTMLElement | null>(null)
 
 // Beim Klick einmal kurz kleiner werden. Als Animation statt per :active, weil ein schneller
 // Tipp sonst vorbei ist, bevor man etwas sieht.
+const federn = (logo: HTMLElement | null, klein: number) => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  logo?.animate([{ scale: klein, offset: 0.4 }], { duration: 220 })
+}
+
 const logoGeklickt = () => {
   closeMenu()
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   // Mit Maus ist das Logo durch den Hover schon auf 105 %, auf dem Handy auf 100 %
-  const klein = window.matchMedia('(hover: hover)').matches ? 1 : 0.95
-  headerLogo.value?.animate([{ scale: klein, offset: 0.4 }], { duration: 220 })
+  federn(headerLogo.value, window.matchMedia('(hover: hover)').matches ? 1 : 0.95)
+}
+
+const footerLogoGeklickt = () => {
+  // Der Hover vergrößert hier den Link, nicht das Bild, deshalb reicht ein fester Wert
+  federn(footerLogo.value, 0.95)
+  // Auf der Startseite führt der Link nirgendwohin, deshalb dort nach oben scrollen
+  if (route.path === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 interface HeadersBlok {
@@ -242,8 +248,8 @@ const navItems = computed(() =>
         class="absolute left-6 3xl:left-10 hover:scale-110 transition-transform md:hidden block" aria-label="Facebook">
         <img :src="facebookLogo" class="w-13 h-13 object-contain" alt="Facebook" />
       </a>
-      <router-link to="/" @click="nachOben" class="hover:scale-110 transition-transform" aria-label="Zur Startseite">
-        <img :src="basLogo" width="300" height="225" class="h-20 3xl:h-28 w-auto object-contain" alt="" />
+      <router-link to="/" @click="footerLogoGeklickt" class="hover:scale-110 transition-transform" aria-label="Zur Startseite">
+        <img ref="footerLogo" :src="basLogo" width="300" height="225" class="h-20 3xl:h-28 w-auto object-contain" alt="" />
       </router-link>
 
       <a href="https://www.facebook.com/bluearrows.de" target="_blank" rel="noopener noreferrer"
