@@ -10,6 +10,7 @@ import {
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import DecoratedCard from '@/components/DecoratedCard.vue'
+import SanfteHoehe from '@/components/SanfteHoehe.vue'
 import { imageSrcset, resizeImage } from '@/utils/methods'
 
 const SCHRITT = 20
@@ -211,92 +212,94 @@ const chipKlasse = (aktiv: boolean) => [
 
       <DecoratedCard v-if="gruppen.length || !hero">
         <template v-if="gruppen.length">
-          <div
-            v-for="(gruppe, index) in gruppen"
-            :key="gruppe.label"
-            :class="index > 0 ? 'border-t-2 border-gray-200 mt-8 pt-8' : ''"
-          >
-            <h3 class="text-[#032650] text-sm font-black uppercase tracking-widest mb-4">
-              {{ gruppe.label }}
-            </h3>
+          <SanfteHoehe>
+            <div
+              v-for="(gruppe, index) in gruppen"
+              :key="gruppe.label"
+              :class="index > 0 ? 'border-t-2 border-gray-200 mt-8 pt-8' : ''"
+            >
+              <h3 class="text-[#032650] text-sm font-black uppercase tracking-widest mb-4">
+                {{ gruppe.label }}
+              </h3>
 
-            <div class="flex flex-col gap-3">
-              <component
-                :is="termin.to ? RouterLink : 'div'"
-                v-for="termin in gruppe.eintraege"
-                :key="termin.id"
-                :to="termin.to"
-                :class="[
-                  'flex items-center gap-3 sm:gap-4 bg-gray-50 border border-gray-200 rounded-xl p-3 sm:p-4',
-                  termin.to ? 'group hover:-translate-y-1 hover:shadow-md transition-all' : '',
-                ]"
-              >
-                <div
-                  class="shrink-0 w-14 py-2 rounded-lg bg-[#032650] text-white text-center leading-none"
+              <div class="flex flex-col gap-3">
+                <component
+                  :is="termin.to ? RouterLink : 'div'"
+                  v-for="termin in gruppe.eintraege"
+                  :key="termin.id"
+                  :to="termin.to"
+                  :class="[
+                    'flex items-center gap-3 sm:gap-4 bg-gray-50 border border-gray-200 rounded-xl p-3 sm:p-4',
+                    termin.to ? 'group hover:-translate-y-1 hover:shadow-md transition-all' : '',
+                  ]"
                 >
-                  <span class="block text-2xl font-black">{{ termin.tag }}</span>
-                  <span class="block text-xs font-bold uppercase tracking-wide mt-1">
-                    {{ termin.monat }}
-                  </span>
-                </div>
-
-                <div class="min-w-0 flex-1 flex flex-col gap-1">
                   <div
-                    v-if="termin.titel !== termin.kategorie || termin.countdown"
-                    class="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1"
+                    class="shrink-0 w-14 py-2 rounded-lg bg-[#032650] text-white text-center leading-none"
                   >
-                    <span
-                      v-if="termin.titel !== termin.kategorie"
-                      class="inline-block bg-blue-50 text-[#032650] text-[11px] sm:text-xs font-bold uppercase tracking-wide px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full w-fit"
-                    >
-                      {{ termin.kategorie }}
-                    </span>
-                    <span
-                      v-if="termin.countdown"
-                      class="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-[#B8860B]"
-                    >
-                      {{ termin.countdown }}
+                    <span class="block text-2xl font-black">{{ termin.tag }}</span>
+                    <span class="block text-xs font-bold uppercase tracking-wide mt-1">
+                      {{ termin.monat }}
                     </span>
                   </div>
-                  <p
-                    v-if="termin.heim && termin.gast"
-                    class="text-sm sm:text-base font-black text-[#032650] uppercase tracking-wide break-words"
-                  >
-                    <span class="block sm:inline">{{ termin.heim }}</span
-                    >{{ ' ' }}
-                    <span class="block sm:inline text-xs sm:text-base text-gray-500">vs.</span
-                    >{{ ' ' }}
-                    <span class="block sm:inline">{{ termin.gast }}</span>
-                  </p>
-                  <p
-                    v-else
-                    class="text-sm sm:text-base font-black text-[#032650] uppercase tracking-wide break-words"
-                  >
-                    {{ termin.titel }}
-                  </p>
-                  <p class="text-sm font-medium text-gray-600">
-                    {{ termin.beschreibung }}
-                  </p>
-                </div>
 
-                <img
-                  v-if="termin.logo"
-                  :src="termin.logo"
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  class="hidden sm:block shrink-0 sm:w-16 sm:h-16 object-contain"
-                />
+                  <div class="min-w-0 flex-1 flex flex-col gap-1">
+                    <div
+                      v-if="termin.titel !== termin.kategorie || termin.countdown"
+                      class="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1"
+                    >
+                      <span
+                        v-if="termin.titel !== termin.kategorie"
+                        class="inline-block bg-blue-50 text-[#032650] text-[11px] sm:text-xs font-bold uppercase tracking-wide px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full w-fit"
+                      >
+                        {{ termin.kategorie }}
+                      </span>
+                      <span
+                        v-if="termin.countdown"
+                        class="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-[#B8860B]"
+                      >
+                        {{ termin.countdown }}
+                      </span>
+                    </div>
+                    <p
+                      v-if="termin.heim && termin.gast"
+                      class="text-sm sm:text-base font-black text-[#032650] uppercase tracking-wide break-words"
+                    >
+                      <span class="block sm:inline">{{ termin.heim }}</span
+                      >{{ ' ' }}
+                      <span class="block sm:inline text-xs sm:text-base text-gray-500">vs.</span
+                      >{{ ' ' }}
+                      <span class="block sm:inline">{{ termin.gast }}</span>
+                    </p>
+                    <p
+                      v-else
+                      class="text-sm sm:text-base font-black text-[#032650] uppercase tracking-wide break-words"
+                    >
+                      {{ termin.titel }}
+                    </p>
+                    <p class="text-sm font-medium text-gray-600">
+                      {{ termin.beschreibung }}
+                    </p>
+                  </div>
 
-                <span
-                  v-if="termin.to"
-                  aria-hidden="true"
-                  class="hidden sm:inline shrink-0 text-[#032650] font-bold transition-transform group-hover:translate-x-1"
-                  >&rarr;</span
-                >
-              </component>
+                  <img
+                    v-if="termin.logo"
+                    :src="termin.logo"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    class="hidden sm:block shrink-0 sm:w-16 sm:h-16 object-contain"
+                  />
+
+                  <span
+                    v-if="termin.to"
+                    aria-hidden="true"
+                    class="hidden sm:inline shrink-0 text-[#032650] font-bold transition-transform group-hover:translate-x-1"
+                    >&rarr;</span
+                  >
+                </component>
+              </div>
             </div>
-          </div>
+          </SanfteHoehe>
 
           <div v-if="hatMehr" class="text-center mt-8">
             <button
