@@ -71,6 +71,11 @@ const closeMenu = () => {
 
 const headerLogo = ref<HTMLElement | null>(null)
 
+// Auf der Startseite führt der Link nirgendwohin, deshalb dort nach oben scrollen
+const nachOben = () => {
+  if (route.path === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 // Beim Klick einmal kurz kleiner werden. Als Animation statt per :active, weil ein schneller
 // Tipp sonst vorbei ist, bevor man etwas sieht.
 const logoGeklickt = () => {
@@ -237,7 +242,9 @@ const navItems = computed(() =>
         class="absolute left-6 3xl:left-10 hover:scale-110 transition-transform md:hidden block" aria-label="Facebook">
         <img :src="facebookLogo" class="w-13 h-13 object-contain" alt="Facebook" />
       </a>
-      <img :src="basLogo" width="300" height="225" class="h-20 3xl:h-28 w-auto object-contain" alt="BAS Footer Logo" />
+      <router-link to="/" @click="nachOben" class="hover:scale-110 transition-transform" aria-label="Zur Startseite">
+        <img :src="basLogo" width="300" height="225" class="h-20 3xl:h-28 w-auto object-contain" alt="" />
+      </router-link>
 
       <a href="https://www.facebook.com/bluearrows.de" target="_blank" rel="noopener noreferrer"
         class="absolute right-24 3xl:right-40 hover:scale-110 transition-transform hidden md:block"
