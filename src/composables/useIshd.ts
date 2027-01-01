@@ -30,6 +30,7 @@ export const useIshdSchedule = (
   saison?: MaybeRefOrGetter<number | undefined>,
 ) => {
   const data = shallowRef<IshdSchedule | null>(null)
+  let geladenesTeam: string | undefined
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -37,17 +38,22 @@ export const useIshdSchedule = (
     const current = toValue(team)
     const jahr = toValue(saison)
     const nochAktuell = () => toValue(team) === current && toValue(saison) === jahr
-    data.value = null
+    // Beim Wechsel der Saison bleiben die alten Spiele stehen, bis die neuen da sind
+    if (current !== geladenesTeam) data.value = null
+    geladenesTeam = current
     error.value = null
+    loading.value = !!current
     if (!current) return
 
-    loading.value = true
     try {
       const result = await request<IshdSchedule>('spielplan', current, jahr)
       if (nochAktuell()) data.value = result
     } catch (e) {
       console.error(`ISHD-Spielplan für "${current}" konnte nicht geladen werden.`, e)
-      if (nochAktuell()) error.value = 'Daten von ISHD konnten nicht geladen werden.'
+      if (nochAktuell()) {
+        data.value = null
+        error.value = 'Daten von ISHD konnten nicht geladen werden.'
+      }
     } finally {
       if (nochAktuell()) loading.value = false
     }

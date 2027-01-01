@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SaisonWahl from '@/components/SaisonWahl.vue'
+import SanfteHoehe from '@/components/SanfteHoehe.vue'
 import type { IshdPlacement, IshdTable } from '@/types/ishd'
 import { isOurTeam, logoUrl } from '@/utils/ishd'
 
@@ -29,142 +30,146 @@ const hasTies = (table: IshdTable) => table.placements.some((row) => row.total.t
       <SaisonWahl v-model="season" :seasons="seasons" />
     </div>
 
-    <p v-if="loading && !tables.length" class="py-12 text-center text-gray-400 text-xs">
-      Tabelle wird geladen …
-    </p>
-    <p v-else-if="error && !tables.length" class="py-12 text-center text-gray-600 italic text-xs">
-      {{ error }}
-    </p>
-    <p v-else-if="!tables.length" class="py-12 text-center text-gray-600 italic text-xs">
-      {{
-        season ? `Für die Saison ${season} gibt es noch keine Tabelle.` : 'Keine Tabelle vorhanden.'
-      }}
-    </p>
+    <SanfteHoehe>
+      <p v-if="loading && !tables.length" class="py-12 text-center text-gray-400 text-xs">
+        Tabelle wird geladen …
+      </p>
+      <p v-else-if="error && !tables.length" class="py-12 text-center text-gray-600 italic text-xs">
+        {{ error }}
+      </p>
+      <p v-else-if="!tables.length" class="py-12 text-center text-gray-600 italic text-xs">
+        {{
+          season
+            ? `Für die Saison ${season} gibt es noch keine Tabelle.`
+            : 'Keine Tabelle vorhanden.'
+        }}
+      </p>
 
-    <div v-for="table in tables" :key="table.league.code" class="mb-6 last:mb-0">
-      <h4
-        v-if="tables.length > 1 || table.league.name"
-        class="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3"
-      >
-        {{ table.league.name }}
-      </h4>
+      <div v-for="table in tables" :key="table.league.code" class="mb-6 last:mb-0">
+        <h4
+          v-if="tables.length > 1 || table.league.name"
+          class="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3"
+        >
+          {{ table.league.name }}
+        </h4>
 
-      <div class="overflow-x-auto rounded-xl border border-gray-100">
-        <table class="w-full text-sm text-left border-collapse">
-          <thead
-            class="bg-gray-50 text-[11px] text-gray-600 uppercase tracking-wide sm:tracking-wider border-b border-gray-100"
-          >
-            <tr>
-              <th class="px-1.5 sm:px-2 py-3 font-bold text-center">Pl.</th>
-              <th class="px-1.5 sm:px-2 py-3 font-bold">Mannschaft</th>
-              <th class="px-1.5 py-3 font-bold text-center">Sp</th>
-              <th class="hidden sm:table-cell px-2 py-3 font-bold text-center">S</th>
-              <th
-                v-if="hasTies(table)"
-                class="hidden sm:table-cell px-2 py-3 font-bold text-center"
-              >
-                U
-              </th>
-              <th class="hidden sm:table-cell px-2 py-3 font-bold text-center">N</th>
-              <th class="px-1.5 sm:px-2 py-3 font-bold text-center">Tore</th>
-              <th class="hidden sm:table-cell px-2 py-3 font-bold text-center">Diff.</th>
-              <!-- Punkte bleiben beim seitlichen Scrollen stehen -->
-              <th class="sticky right-0 bg-gray-50 px-1.5 sm:px-2 py-3 font-bold text-center">
-                Pkt
-              </th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-50">
-            <tr
-              v-for="(row, index) in table.placements"
-              :key="row.team.team_id"
-              class="group transition-all duration-200"
-              :class="isOurTeam(row.team) ? 'bg-blue-50 hover:bg-blue-100' : 'hover:bg-gray-50'"
+        <div class="overflow-x-auto rounded-xl border border-gray-100">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead
+              class="bg-gray-50 text-[11px] text-gray-600 uppercase tracking-wide sm:tracking-wider border-b border-gray-100"
             >
-              <td
-                class="px-1.5 sm:px-2 py-4 text-center font-bold text-gray-600 group-hover:text-[#032650]"
+              <tr>
+                <th class="px-1.5 sm:px-2 py-3 font-bold text-center">Pl.</th>
+                <th class="px-1.5 sm:px-2 py-3 font-bold">Mannschaft</th>
+                <th class="px-1.5 py-3 font-bold text-center">Sp</th>
+                <th class="hidden sm:table-cell px-2 py-3 font-bold text-center">S</th>
+                <th
+                  v-if="hasTies(table)"
+                  class="hidden sm:table-cell px-2 py-3 font-bold text-center"
+                >
+                  U
+                </th>
+                <th class="hidden sm:table-cell px-2 py-3 font-bold text-center">N</th>
+                <th class="px-1.5 sm:px-2 py-3 font-bold text-center">Tore</th>
+                <th class="hidden sm:table-cell px-2 py-3 font-bold text-center">Diff.</th>
+                <!-- Punkte bleiben beim seitlichen Scrollen stehen -->
+                <th class="sticky right-0 bg-gray-50 px-1.5 sm:px-2 py-3 font-bold text-center">
+                  Pkt
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+              <tr
+                v-for="(row, index) in table.placements"
+                :key="row.team.team_id"
+                class="group transition-all duration-200"
+                :class="isOurTeam(row.team) ? 'bg-blue-50 hover:bg-blue-100' : 'hover:bg-gray-50'"
               >
-                {{ index + 1 }}.
-              </td>
+                <td
+                  class="px-1.5 sm:px-2 py-4 text-center font-bold text-gray-600 group-hover:text-[#032650]"
+                >
+                  {{ index + 1 }}.
+                </td>
 
-              <td class="w-full px-1.5 sm:px-2 py-4">
-                <div class="flex items-center gap-2 sm:gap-3">
-                  <div class="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shrink-0">
-                    <img
-                      width="128"
-                      height="128"
-                      v-if="logoUrl(row.team)"
-                      loading="lazy"
-                      decoding="async"
-                      :src="logoUrl(row.team)"
-                      class="max-w-full max-h-full object-contain"
-                      alt=""
-                    />
+                <td class="w-full px-1.5 sm:px-2 py-4">
+                  <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center shrink-0">
+                      <img
+                        width="128"
+                        height="128"
+                        v-if="logoUrl(row.team)"
+                        loading="lazy"
+                        decoding="async"
+                        :src="logoUrl(row.team)"
+                        class="max-w-full max-h-full object-contain"
+                        alt=""
+                      />
+                    </div>
+                    <span
+                      class="text-[#032650] min-w-0 text-xs sm:text-sm leading-tight break-words hyphens-auto"
+                      :class="{ 'font-black': isOurTeam(row.team) }"
+                    >
+                      {{ row.team.full_name }}
+                    </span>
                   </div>
-                  <span
-                    class="text-[#032650] min-w-0 text-xs sm:text-sm leading-tight break-words hyphens-auto"
-                    :class="{ 'font-black': isOurTeam(row.team) }"
-                  >
-                    {{ row.team.full_name }}
-                  </span>
-                </div>
-              </td>
+                </td>
 
-              <td class="px-1.5 py-4 text-center text-gray-600 font-medium">
-                {{ row.total.games }}
-              </td>
-              <td class="hidden sm:table-cell px-2 py-4 text-center text-gray-600">
-                {{ wins(row) }}
-              </td>
-              <td
-                v-if="hasTies(table)"
-                class="hidden sm:table-cell px-2 py-4 text-center text-gray-600"
-              >
-                {{ row.total.ties }}
-              </td>
-              <td class="hidden sm:table-cell px-2 py-4 text-center text-gray-600">
-                {{ losses(row) }}
-              </td>
-              <td
-                class="px-1.5 sm:px-2 py-4 text-center text-gray-600 font-mono text-xs whitespace-nowrap"
-              >
-                {{ row.total.goals_for }}:{{ row.total.goals_against }}
-              </td>
-              <td
-                class="hidden sm:table-cell px-2 py-4 text-center font-bold"
-                :class="
-                  row.total.goals_difference > 0
-                    ? 'text-emerald-700'
-                    : row.total.goals_difference < 0
-                      ? 'text-rose-600'
-                      : 'text-gray-600'
-                "
-              >
-                {{ row.total.goals_difference > 0 ? '+' : '' }}{{ row.total.goals_difference }}
-              </td>
-              <td
-                class="sticky right-0 px-1.5 sm:px-2 py-4 text-center transition-all duration-200"
-                :class="
-                  isOurTeam(row.team)
-                    ? 'bg-blue-50 group-hover:bg-blue-100'
-                    : 'bg-white group-hover:bg-gray-50'
-                "
-              >
-                <div
-                  class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-colors font-black"
+                <td class="px-1.5 py-4 text-center text-gray-600 font-medium">
+                  {{ row.total.games }}
+                </td>
+                <td class="hidden sm:table-cell px-2 py-4 text-center text-gray-600">
+                  {{ wins(row) }}
+                </td>
+                <td
+                  v-if="hasTies(table)"
+                  class="hidden sm:table-cell px-2 py-4 text-center text-gray-600"
+                >
+                  {{ row.total.ties }}
+                </td>
+                <td class="hidden sm:table-cell px-2 py-4 text-center text-gray-600">
+                  {{ losses(row) }}
+                </td>
+                <td
+                  class="px-1.5 sm:px-2 py-4 text-center text-gray-600 font-mono text-xs whitespace-nowrap"
+                >
+                  {{ row.total.goals_for }}:{{ row.total.goals_against }}
+                </td>
+                <td
+                  class="hidden sm:table-cell px-2 py-4 text-center font-bold"
                   :class="
-                    isOurTeam(row.team)
-                      ? 'bg-[#032650] text-white'
-                      : 'bg-gray-100 text-[#032650] group-hover:bg-[#032650] group-hover:text-white'
+                    row.total.goals_difference > 0
+                      ? 'text-emerald-700'
+                      : row.total.goals_difference < 0
+                        ? 'text-rose-600'
+                        : 'text-gray-600'
                   "
                 >
-                  {{ row.total.points }}
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                  {{ row.total.goals_difference > 0 ? '+' : '' }}{{ row.total.goals_difference }}
+                </td>
+                <td
+                  class="sticky right-0 px-1.5 sm:px-2 py-4 text-center transition-all duration-200"
+                  :class="
+                    isOurTeam(row.team)
+                      ? 'bg-blue-50 group-hover:bg-blue-100'
+                      : 'bg-white group-hover:bg-gray-50'
+                  "
+                >
+                  <div
+                    class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg transition-colors font-black"
+                    :class="
+                      isOurTeam(row.team)
+                        ? 'bg-[#032650] text-white'
+                        : 'bg-gray-100 text-[#032650] group-hover:bg-[#032650] group-hover:text-white'
+                    "
+                  >
+                    {{ row.total.points }}
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </SanfteHoehe>
   </div>
 </template>

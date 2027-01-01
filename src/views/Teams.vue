@@ -90,7 +90,8 @@ const gewaehlterPlan = useIshdSchedule(ishdTeam, () =>
 )
 const gewaehlteSpiele = computed(() => {
   const plan = gewaehlterPlan.data.value
-  return plan?.season === tables.season.value ? plan.games : []
+  const passt = plan?.season === tables.season.value || gewaehlterPlan.loading.value
+  return plan && passt ? plan.games : []
 })
 
 const nextGame = computed(
