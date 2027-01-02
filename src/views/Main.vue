@@ -3,7 +3,7 @@ import ImagePlaceholder from '@/components/ImagePlaceholder.vue'
 import { useStoryblok, useStoryblokApi } from '@storyblok/vue'
 import { STORYBLOK_VERSION } from '@/storyblok'
 import { getNewsDate, getUrl, imageSrcset, resizeImage, type StoryblokLink } from '@/utils/methods.ts'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import basLogo from '@/assets/BASlogo.webp'
 import GameCard from '@/components/GameCard.vue'
 import { sortTeams, type StoryblokBlok } from '@/utils/games'
@@ -19,24 +19,6 @@ import 'swiper/css/navigation'
 const modules = [Navigation]
 
 const selectedTeam = ref('Alle')
-
-const spieleChipsRow = ref<HTMLElement | null>(null)
-const spieleChipsExtraHeight = ref(44)
-let chipsResizeObserver: ResizeObserver | null = null
-
-onMounted(() => {
-  if (spieleChipsRow.value) {
-    chipsResizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0]
-      if (entry) spieleChipsExtraHeight.value = entry.contentRect.height + 16
-    })
-    chipsResizeObserver.observe(spieleChipsRow.value)
-  }
-})
-
-onBeforeUnmount(() => {
-  chipsResizeObserver?.disconnect()
-})
 
 interface Story {
   uuid: string
@@ -106,31 +88,33 @@ try {
 const ishdTeams = ishdTeamsFromStories((teamStoriesData?.stories ?? []) as Story[])
 const { games: ishdGames } = useIshdGamesForTeams(ishdTeams)
 
-const upcomingGames = computed(() =>
-  [
-    ...ishdGames.value
-      .filter(({ game }) => isUpcoming(game))
-      .map(
-        ({ game, label }): SpielEintrag => ({
-          id: `ishd-${game.id}`,
-          start: gameDate(game),
-          label,
-          datum: game.date_time,
-          heim: game.home_team.full_name,
-          gast: game.away_team.full_name,
-          heimLogo: logoUrl(game.home_team),
-          gastLogo: logoUrl(game.away_team),
-          ort: game.venue,
-          heimspiel: isHomeGame(game),
-        }),
-      ),
-    ...spieleAusTerminen,
-  ].sort((a, b) => a.start.getTime() - b.start.getTime()),
+const ligaSpiele = computed(() =>
+  ishdGames.value
+    .filter(({ game }) => isUpcoming(game))
+    .map(
+      ({ game, label }): SpielEintrag => ({
+        id: `ishd-${game.id}`,
+        start: gameDate(game),
+        label,
+        datum: game.date_time,
+        heim: game.home_team.full_name,
+        gast: game.away_team.full_name,
+        heimLogo: logoUrl(game.home_team),
+        gastLogo: logoUrl(game.away_team),
+        ort: game.venue,
+        heimspiel: isHomeGame(game),
+      }),
+    ),
 )
 
+const upcomingGames = computed(() =>
+  [...ligaSpiele.value, ...spieleAusTerminen].sort((a, b) => a.start.getTime() - b.start.getTime()),
+)
+
+// Nur Teams mit Ligaspielen: Freundschaftsspiele, Pokal und Turniere stehen unter „Alle“
 const teamOptions = computed(() => [
   'Alle',
-  ...sortTeams([...new Set(upcomingGames.value.map(({ label }) => label))]),
+  ...sortTeams([...new Set(ligaSpiele.value.map(({ label }) => label))]),
 ])
 
 const NEWS_TEASER_LIMIT = 6
@@ -187,7 +171,6 @@ const newsBreakpoints = computed(() => {
     500: { slidesPerView: anschnitt(2, anzahl) },
     900: { slidesPerView: anschnitt(2, anzahl) },
     1280: { slidesPerView: 2 },
-    1550: { slidesPerView: 2 },
   }
 })
 
@@ -197,8 +180,6 @@ const spieleBreakpoints = computed(() => {
     0: { slidesPerView: anschnitt(1, anzahl) },
     640: { slidesPerView: anschnitt(2, anzahl) },
     1280: { slidesPerView: 2 },
-    1550: { slidesPerView: 1 },
-    1800: { slidesPerView: 2 },
   }
 })
 </script>
@@ -215,51 +196,17 @@ const spieleBreakpoints = computed(() => {
       </h1>
     </div>
 
-    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center">
-      <div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start"
-        :style="{ '--chips-extra': spieleChipsExtraHeight + 'px' }">
+    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center w-full xl:w-[92%] min-[1550px]:w-[82%] mx-auto">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
         <div
-          class="xl:col-span-6 xl:sticky xl:top-32 xl:row-span-2 px-8 [@media(pointer:coarse)]:max-xl:px-0 2xl:px-0 xl:h-auto min-[1550px]:col-span-4! min-[1550px]:row-span-1! min-[1550px]:h-full! flex flex-col h-full order-2 xl:order-1">
-          <h2
-            class="font-bold text-[#032650] border-b-4 border-[#032650] inline-block mb-8 mt-4 text-2xl 3xl:text-3xl self-start">
-            Unsere Teams
-          </h2>
-
-          <div
-            class="grid grid-cols-2 gap-3 min-[1550px]:auto-rows-fr min-[1550px]:h-[calc(clamp(150px,19vh,300px)+var(--chips-extra,44px))]">
-            <router-link v-for="(team, index) in teamCards" :key="team._uid" :to="getUrl(team.link)" v-editable="team"
-              :class="{
-                'col-span-2 justify-self-center w-[calc(50%-0.375rem)]':
-                  teamCards.length % 2 === 1 && index === teamCards.length - 1,
-              }"
-              class="bg-white rounded-xl shadow-sm border border-gray-200 hover:-translate-y-1 hover:shadow-md transition-all flex flex-col min-[1550px]:flex-row min-[1550px]:items-center overflow-hidden active:scale-95">
-              <img v-if="team.image?.filename" loading="lazy" decoding="async" :src="resizeImage(team.image.filename, 400)"
-                :srcset="imageSrcset(team.image.filename, [200, 300, 400, 600])"
-                sizes="(min-width: 1550px) 12vw, (min-width: 1280px) 22vw, 45vw"
-                class="aspect-[600/348] w-full h-auto min-[1550px]:h-full min-[1550px]:w-auto min-[1550px]:min-w-0 object-cover shrink-0 min-[1550px]:shrink border-b min-[1550px]:border-b-0 min-[1550px]:border-r border-gray-100"
-                :alt="`Teamfoto ${team.title}`" />
-              <div v-else
-                class="aspect-[600/348] w-full h-auto min-[1550px]:h-full min-[1550px]:w-auto min-[1550px]:min-w-0 shrink-0 min-[1550px]:shrink bg-[#032650] flex items-center justify-center border-b min-[1550px]:border-b-0 min-[1550px]:border-r border-gray-100">
-                <img :src="basLogo" alt="" class="h-3/4 w-auto object-contain" />
-              </div>
-              <!-- Neben dem Foto ist der Name mindestens so breit wie sein längstes Wort, dafür wird das Foto schmaler -->
-              <div
-                class="text-sm lg:text-base 3xl:text-lg! font-bold text-[#032650] flex items-center justify-center p-2 text-center min-h-[40px] flex-grow min-w-0 min-[1550px]:basis-0 min-[1550px]:min-w-min min-[1550px]:hyphens-none">
-                <span class="line-clamp-2">{{ team.title }}</span>
-              </div>
-            </router-link>
-          </div>
-        </div>
-
-        <div
-          class="xl:col-span-6 min-[1550px]:col-span-5! min-[1650px]:col-span-4! flex flex-col h-full order-1 xl:order-2">
+          class="flex flex-col min-w-0">
           <h2
             class="font-bold text-[#032650] border-b-4 border-[#032650] inline-block mb-8 mx-8 [@media(pointer:coarse)]:max-xl:mx-0 mt-4 text-2xl 3xl:text-3xl self-start">
             <router-link to="/aktuelles/news" class="hover:text-blue-800 transition-colors">Aktuelle News</router-link>
           </h2>
 
           <div
-            class="relative w-full h-auto min-[1550px]:h-[calc(clamp(150px,19vh,300px)+var(--chips-extra,44px))] px-8 [@media(pointer:coarse)]:max-xl:px-0">
+            class="relative w-full px-8 [@media(pointer:coarse)]:max-xl:px-0">
             <template v-if="newsCards.length > 0">
               <button
                 aria-label="Vorherige News" class="news-prev [@media(pointer:coarse)]:max-xl:hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 text-[#032650] hover:scale-110 transition-transform cursor-pointer">
@@ -270,7 +217,7 @@ const spieleBreakpoints = computed(() => {
               </button>
 
               <Swiper :modules="modules" :space-between="16" :breakpoints="newsBreakpoints"
-                :navigation="{ prevEl: '.news-prev', nextEl: '.news-next' }" class="w-full h-auto min-[1550px]:h-full">
+                :navigation="{ prevEl: '.news-prev', nextEl: '.news-next' }" class="w-full h-auto">
                 <swiper-slide v-for="news in newsCards" :key="news._uid">
                   <router-link :to="getUrl(news.link)" v-editable="news"
                     class="bg-white w-full h-full rounded-xl shadow-sm border border-gray-200 hover:-translate-y-1 hover:shadow-md transition-all flex flex-col overflow-hidden active:scale-95">
@@ -305,14 +252,15 @@ const spieleBreakpoints = computed(() => {
         </div>
 
         <div
-          class="xl:col-span-6 min-[1550px]:col-span-3! min-[1650px]:col-span-4! flex flex-col xl:pl-4 h-full order-3">
+          class="flex flex-col min-w-0">
           <div class="px-8 [@media(pointer:coarse)]:max-xl:px-0">
             <h2
               class="font-bold text-[#032650] border-b-4 border-[#032650] inline-block mb-8 mt-4 text-2xl 3xl:text-3xl self-start xl:ml-1">
               Nächste Spiele
             </h2>
 
-            <div ref="spieleChipsRow" class="flex flex-nowrap gap-2 mb-4 pl-1 overflow-x-auto">
+            <div class="flex flex-nowrap gap-2 pl-1 overflow-x-auto"
+              :class="{ 'mb-4': teamOptions.length > 1 }">
               <template v-if="teamOptions.length > 1">
                 <button v-for="option in teamOptions" :key="option" @click="selectedTeam = option" :class="[
                   'shrink-0 px-3 py-1 3xl:px-4 3xl:py-1.5 text-sm 3xl:text-base font-medium rounded-full transition-colors cursor-pointer',
@@ -323,14 +271,11 @@ const spieleBreakpoints = computed(() => {
                   {{ option }}
                 </button>
               </template>
-              <button v-else class="shrink-0 px-3 py-1 text-sm font-medium rounded-full invisible" aria-hidden="true">
-                Alle
-              </button>
             </div>
           </div>
 
-          <div
-            class="relative w-full px-8 [@media(pointer:coarse)]:max-xl:px-0 h-auto min-[1550px]:max-[1799px]:min-h-[clamp(150px,19vh,300px)] min-[1550px]:max-[1799px]:max-h-[calc(clamp(150px,19vh,300px)+18px)] min-[1800px]:h-[clamp(150px,19vh,300px)]!">
+          <!-- Füllt neben den News die Höhe aus, mit und ohne Pillen -->
+          <div class="relative w-full px-8 [@media(pointer:coarse)]:max-xl:px-0 xl:flex-1 xl:min-h-0">
             <template v-if="filteredGames.length > 0">
               <button
                 class="swiper-prev-custom [@media(pointer:coarse)]:max-xl:hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 text-[#032650] hover:scale-110 transition-transform cursor-pointer">
@@ -343,7 +288,7 @@ const spieleBreakpoints = computed(() => {
               <swiper :modules="modules" :space-between="16" :breakpoints="spieleBreakpoints"
                 :navigation="{ prevEl: '.swiper-prev-custom', nextEl: '.swiper-next-custom' }"
                 :key="filteredGames.length"
-                class="w-full h-auto min-[1550px]:max-[1799px]:min-h-full min-[1800px]:h-full! overflow-hidden">
+                class="w-full h-auto xl:h-full! overflow-hidden">
                 <swiper-slide v-for="spiel in filteredGames" :key="spiel.id">
                   <GameCard :date="spiel.datum" :time="spiel.uhrzeit" :home-team="spiel.heim" :away-team="spiel.gast"
                     :homeLogo="spiel.heimLogo" :awayLogo="spiel.gastLogo" :venue="spiel.ort" :home="spiel.heimspiel"
@@ -368,6 +313,33 @@ const spieleBreakpoints = computed(() => {
           </div>
         </div>
       </div>
+
+      <section class="mt-6 px-8 [@media(pointer:coarse)]:max-xl:px-0">
+        <h2
+          class="font-bold text-[#032650] border-b-4 border-[#032650] inline-block mb-8 mt-4 text-2xl 3xl:text-3xl">
+          Unsere Teams
+        </h2>
+
+        <!-- Handy zu zweit, Tablet zu viert, am PC alle in einer Reihe. Unvollständige Reihen stehen mittig. -->
+        <div class="flex flex-wrap xl:flex-nowrap justify-center gap-3">
+          <router-link v-for="team in teamCards" :key="team._uid" :to="getUrl(team.link)" v-editable="team"
+            class="w-[calc(50%-0.375rem)] md:w-[calc(25%-0.5625rem)] xl:w-auto xl:flex-1 xl:min-w-0 xl:max-w-[16rem] 3xl:max-w-[22rem] bg-white rounded-xl shadow-sm border border-gray-200 hover:-translate-y-1 hover:shadow-md transition-all flex flex-col overflow-hidden active:scale-95">
+            <img v-if="team.image?.filename" loading="lazy" decoding="async" :src="resizeImage(team.image.filename, 400)"
+              :srcset="imageSrcset(team.image.filename, [200, 300, 400, 600])"
+              sizes="(min-width: 1280px) 13vw, (min-width: 768px) 23vw, 45vw"
+              class="aspect-[600/348] w-full h-auto object-cover border-b border-gray-100"
+              :alt="`Teamfoto ${team.title}`" />
+            <div v-else
+              class="aspect-[600/348] w-full min-h-0 overflow-hidden p-[4%] bg-[#032650] flex items-center justify-center border-b border-gray-100">
+              <img :src="basLogo" alt="" class="h-full min-h-0 w-auto object-contain" />
+            </div>
+            <div
+              class="text-sm 2xl:text-base 3xl:text-lg! font-bold text-[#032650] flex items-center justify-center p-2 text-center min-h-[40px] flex-grow">
+              <span class="line-clamp-2">{{ team.title }}</span>
+            </div>
+          </router-link>
+        </div>
+      </section>
     </div>
   </template>
 

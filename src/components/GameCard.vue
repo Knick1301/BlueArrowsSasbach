@@ -53,7 +53,7 @@ const formatTime = (dateStr: string) => {
         <img
           v-if="homeLogo"
           :src="homeLogo"
-          class="w-9 h-9 lg:w-10 lg:h-10 3xl:w-16! 3xl:h-16! object-contain"
+          class="vereinslogo object-contain"
           alt="Home Logo"
         />
         <div class="text-[0.85rem] lg:text-sm 3xl:text-base! font-bold mt-0.5 3xl:mt-2! line-clamp-2 leading-tight px-1">
@@ -72,7 +72,7 @@ const formatTime = (dateStr: string) => {
         <img
           v-if="awayLogo"
           :src="awayLogo"
-          class="w-9 h-9 lg:w-10 lg:h-10 3xl:w-16! 3xl:h-16! object-contain"
+          class="vereinslogo object-contain"
           alt="Away Logo"
         />
         <div class="text-[0.85rem] lg:text-sm 3xl:text-base! font-bold mt-0.5 3xl:mt-2! line-clamp-2 leading-tight px-1">
@@ -95,3 +95,32 @@ const formatTime = (dateStr: string) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.vereinslogo {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+@media (min-width: 1024px) {
+  .vereinslogo {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (min-width: 1550px) {
+  .vereinslogo {
+    width: 4rem;
+    height: 4rem;
+  }
+}
+
+/* wie die Variante 3xl */
+@media (min-width: 1921px) and (min-height: 1200px) {
+  .vereinslogo {
+    width: 6rem;
+    height: 6rem;
+  }
+}
+</style>
