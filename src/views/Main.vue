@@ -323,19 +323,18 @@ const spieleBreakpoints = computed(() => {
         <!-- Handy zu zweit, Tablet zu viert, am PC alle in einer Reihe. Unvollständige Reihen stehen mittig. -->
         <div class="flex flex-wrap xl:flex-nowrap justify-center gap-3">
           <router-link v-for="team in teamCards" :key="team._uid" :to="getUrl(team.link)" v-editable="team"
-            class="w-[calc(50%-0.375rem)] md:w-[calc(25%-0.5625rem)] xl:w-auto xl:flex-1 xl:min-w-0 xl:max-w-[16rem] 3xl:max-w-[22rem] bg-white rounded-xl shadow-sm border border-gray-200 hover:-translate-y-1 hover:shadow-md transition-all flex flex-col overflow-hidden active:scale-95">
+            class="group relative aspect-[3/2] w-[calc(50%-0.375rem)] md:w-[calc(25%-0.5625rem)] xl:w-auto xl:flex-1 xl:min-w-0 xl:max-w-[16rem] 3xl:max-w-[22rem] bg-[#032650] rounded-xl shadow-sm hover:-translate-y-1 hover:shadow-md transition-all overflow-hidden active:scale-95">
             <img v-if="team.image?.filename" loading="lazy" decoding="async" :src="resizeImage(team.image.filename, 400)"
               :srcset="imageSrcset(team.image.filename, [200, 300, 400, 600])"
-              sizes="(min-width: 1280px) 13vw, (min-width: 768px) 23vw, 45vw"
-              class="aspect-[600/348] w-full h-auto object-cover border-b border-gray-100"
-              :alt="`Teamfoto ${team.title}`" />
-            <div v-else
-              class="aspect-[600/348] w-full min-h-0 overflow-hidden p-[4%] bg-[#032650] flex items-center justify-center border-b border-gray-100">
-              <img :src="basLogo" alt="" class="h-full min-h-0 w-auto object-contain" />
-            </div>
+              sizes="(min-width: 1280px) 15vw, (min-width: 768px) 26vw, 52vw"
+              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              alt="" />
+            <img v-else :src="basLogo" alt=""
+              class="absolute inset-x-0 top-[6%] mx-auto h-[66%] w-auto object-contain group-hover:scale-105 transition-transform duration-300" />
+            <!-- Name vor dem Bild, der Verlauf macht ihn auf jedem Foto lesbar -->
             <div
-              class="text-sm 2xl:text-base 3xl:text-lg! font-bold text-[#032650] flex items-center justify-center p-2 text-center min-h-[40px] flex-grow">
-              <span class="line-clamp-2">{{ team.title }}</span>
+              class="absolute inset-x-0 bottom-0 pt-8 pb-2 px-2 bg-linear-to-t from-[#021731]/95 via-[#021731]/60 to-transparent text-white text-sm 2xl:text-base 3xl:text-xl! font-extrabold text-center leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,0.7)]">
+              {{ team.title }}
             </div>
           </router-link>
         </div>
