@@ -85,14 +85,24 @@ try {
   console.error('Storyblok-Story "home" konnte nicht geladen werden.', e)
 }
 
-const ishdTeams = ishdTeamsFromStories((teamStoriesData?.stories ?? []) as Story[])
+const teamStories = (teamStoriesData?.stories ?? []) as Story[]
+const ishdTeams = ishdTeamsFromStories(teamStories)
 const { games: ishdGames } = useIshdGamesForTeams(ishdTeams)
+
+// Name der Pille je Team, z. B. „schueler“ → „Schüler“
+const teamNamen = new Map(
+  teamStories.map(({ full_slug, name }) => [
+    full_slug.replace('teams/', ''),
+    name.charAt(0).toUpperCase() + name.slice(1),
+  ]),
+)
+const teamVon = (spiel: SpielEintrag) => teamNamen.get(spiel.team ?? '')
 
 const ligaSpiele = computed(() =>
   ishdGames.value
     .filter(({ game }) => isUpcoming(game))
     .map(
-      ({ game, label }): SpielEintrag => ({
+      ({ game, label, teamPath }): SpielEintrag => ({
         id: `ishd-${game.id}`,
         start: gameDate(game),
         label,
@@ -103,6 +113,7 @@ const ligaSpiele = computed(() =>
         gastLogo: logoUrl(game.away_team),
         ort: game.venue,
         heimspiel: isHomeGame(game),
+        team: teamPath.replace('/teams/', ''),
       }),
     ),
 )
@@ -111,11 +122,13 @@ const upcomingGames = computed(() =>
   [...ligaSpiele.value, ...spieleAusTerminen].sort((a, b) => a.start.getTime() - b.start.getTime()),
 )
 
-// Nur Teams mit Ligaspielen: Freundschaftsspiele, Pokal und Turniere stehen unter „Alle“
-const teamOptions = computed(() => [
-  'Alle',
-  ...sortTeams([...new Set(ligaSpiele.value.map(({ label }) => label))]),
-])
+// Pillen erst, wenn Ligaspiele anstehen. Dann zählen auch Termine mit ausgewähltem Team, Termine
+// ohne Team stehen nur unter „Alle“.
+const teamOptions = computed(() => {
+  if (!ligaSpiele.value.length) return ['Alle']
+  const teams = upcomingGames.value.map(teamVon).filter((name) => name !== undefined)
+  return ['Alle', ...sortTeams([...new Set(teams)])]
+})
 
 const NEWS_TEASER_LIMIT = 6
 
@@ -153,7 +166,7 @@ const teamCards = computed(
 
 const filteredGames = computed(() =>
   upcomingGames.value
-    .filter(({ label }) => selectedTeam.value === 'Alle' || label === selectedTeam.value)
+    .filter((spiel) => selectedTeam.value === 'Alle' || teamVon(spiel) === selectedTeam.value)
     .slice(0, 4),
 )
 
