@@ -47,14 +47,14 @@ const teams = computed(() => [
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <p
-            class="font-extrabold leading-tight text-sm @md:text-base xl:text-base xl:@min-[22rem]:text-xl 3xl:text-xl"
+            class="font-extrabold leading-tight text-sm @md:text-base xl:text-base xl:@min-[22rem]:text-xl! 3xl:text-xl"
           >
             {{ team }}
           </p>
           <p
             v-if="venue"
             :title="venue"
-            class="mt-0.5 truncate text-xs @md:text-sm xl:text-sm xl:@min-[22rem]:text-base 3xl:text-base text-[#4b5f7c]"
+            class="mt-0.5 truncate text-xs @md:text-sm xl:text-sm xl:@min-[22rem]:text-base! 3xl:text-base text-[#4b5f7c]"
           >
             <span class="@md:hidden">{{ halle }}</span>
             <span class="hidden @md:inline">{{ venue }}</span>
