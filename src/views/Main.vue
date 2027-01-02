@@ -255,24 +255,24 @@ const spieleBreakpoints = computed(() => {
 
         <div
           class="flex flex-col min-w-0">
-          <div class="px-8 [@media(pointer:coarse)]:max-xl:px-0">
+          <!-- Pillen rechts neben der Überschrift, nur ohne Platz darunter -->
+          <div
+            class="px-8 [@media(pointer:coarse)]:max-xl:px-0 mt-4 flex flex-wrap items-center gap-x-2.5 2xl:gap-x-6 gap-y-5"
+            :class="teamOptions.length > 1 ? 'mb-5 md:mb-8' : 'mb-8'">
             <h2
-              class="font-bold text-[#032650] border-b-4 border-[#032650] inline-block mb-8 mt-4 text-2xl 3xl:text-3xl self-start xl:ml-1">
+              class="font-bold text-[#032650] border-b-4 border-[#032650] text-2xl 3xl:text-3xl xl:ml-1">
               Nächste Spiele
             </h2>
 
-            <div class="flex flex-nowrap gap-2 pl-1 overflow-x-auto"
-              :class="{ 'mb-4': teamOptions.length > 1 }">
-              <template v-if="teamOptions.length > 1">
-                <button v-for="option in teamOptions" :key="option" @click="selectedTeam = option" :class="[
-                  'shrink-0 px-3 py-1 3xl:px-4 3xl:py-1.5 text-sm 3xl:text-base font-medium rounded-full transition-colors cursor-pointer',
-                  selectedTeam === option
-                    ? 'bg-[#032650] text-white shadow-sm'
-                    : 'border border-[#032650] text-[#032650] hover:bg-[#032650] hover:text-white',
-                ]">
-                  {{ option }}
-                </button>
-              </template>
+            <div v-if="teamOptions.length > 1" class="flex flex-nowrap gap-1.5 2xl:gap-2 max-w-full overflow-x-auto">
+              <button v-for="option in teamOptions" :key="option" @click="selectedTeam = option" :class="[
+                'shrink-0 px-3 xl:max-2xl:px-2.5 py-1 3xl:px-4 3xl:py-1.5 text-sm 3xl:text-base font-medium rounded-full transition-colors cursor-pointer',
+                selectedTeam === option
+                  ? 'bg-[#032650] text-white shadow-sm'
+                  : 'border border-[#032650] text-[#032650] hover:bg-[#032650] hover:text-white',
+              ]">
+                {{ option }}
+              </button>
             </div>
           </div>
 

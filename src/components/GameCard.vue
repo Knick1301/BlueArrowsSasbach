@@ -50,7 +50,7 @@ const teams = computed(() => [
           <p
             v-if="venue"
             :title="venue"
-            class="mt-0.5 truncate text-xs @md:text-sm 3xl:text-base text-blue-200"
+            class="mt-0.5 truncate text-xs @md:text-sm 3xl:text-base text-[#4b5f7c]"
           >
             <span class="@md:hidden">{{ halle }}</span>
             <span class="hidden @md:inline">{{ venue }}</span>
@@ -58,7 +58,7 @@ const teams = computed(() => [
         </div>
         <span
           v-if="home"
-          class="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs 3xl:text-sm font-bold text-[#032650]"
+          class="shrink-0 rounded-full bg-[#032650] px-2 py-0.5 text-xs 3xl:text-sm font-bold text-white"
         >
           Heim
         </span>
@@ -92,7 +92,7 @@ const teams = computed(() => [
           <p
             :class="
               uhrzeit
-                ? 'mt-1 text-xs @2xs:text-sm @md:text-base text-blue-200'
+                ? 'mt-1 text-xs @2xs:text-sm @md:text-base text-[#4b5f7c]'
                 : 'font-extrabold text-lg @2xs:text-xl @md:text-2xl'
             "
           >
@@ -116,8 +116,9 @@ const teams = computed(() => [
   min-height: 9.5rem;
   padding: 0.625rem 0.75rem;
   border-radius: 0.75rem;
-  color: white;
-  background: linear-gradient(120deg, #032650 0%, #0a3d7c 60%, #1459a8 100%);
+  border: 1px solid #dbe3ee;
+  color: #032650;
+  background: linear-gradient(120deg, #ffffff 0%, #f3f8ff 60%, #dbeafe 100%);
 }
 
 .hintergrund {
@@ -126,7 +127,7 @@ const teams = computed(() => [
   top: -1.25rem;
   right: -1.25rem;
   width: 10rem;
-  opacity: 0.14;
+  opacity: 0.08;
 }
 
 .paarung {
@@ -149,12 +150,8 @@ const teams = computed(() => [
   width: var(--logo);
   height: var(--logo);
   margin: 0 auto 0.25rem;
-  padding: calc(var(--logo) * 0.11);
-  /* Die Ecken eckiger Logos ragen sonst über den Kreis */
-  overflow: hidden;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  /* Blendet den weißen Hintergrund der Logos aus */
+  mix-blend-mode: multiply;
 }
 
 @container (min-width: 18rem) {
