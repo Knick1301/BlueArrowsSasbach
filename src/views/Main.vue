@@ -333,7 +333,7 @@ const spieleBreakpoints = computed(() => {
               class="absolute inset-x-0 top-[6%] mx-auto h-[66%] w-auto object-contain group-hover:scale-105 transition-transform duration-300" />
             <!-- Name vor dem Bild, der Verlauf macht ihn auf jedem Foto lesbar -->
             <div
-              class="absolute inset-x-0 bottom-0 pt-8 pb-2 px-2 bg-linear-to-t from-[#021731]/95 via-[#021731]/60 to-transparent text-white text-sm 2xl:text-base 3xl:text-xl! font-extrabold text-center leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,0.7)]">
+              class="absolute inset-x-0 bottom-0 pt-5 pb-1 md:pt-8 md:pb-2 px-2 bg-linear-to-t from-[#021731]/95 via-[#021731]/60 to-transparent text-white text-xs md:text-sm 2xl:text-base 3xl:text-xl! font-extrabold text-center leading-tight [text-shadow:0_1px_4px_rgba(0,0,0,0.7)]">
               {{ team.title }}
             </div>
           </router-link>
