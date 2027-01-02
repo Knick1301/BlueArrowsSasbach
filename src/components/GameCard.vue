@@ -164,9 +164,15 @@ const teams = computed(() => [
   }
 }
 
+@container (min-width: 22rem) {
+  .karte {
+    --logo: 5.25rem;
+  }
+}
+
 @container (min-width: 28rem) {
   .karte {
-    --logo: 5.5rem;
+    --logo: 6.5rem;
     padding: 0.875rem 1.125rem;
   }
 

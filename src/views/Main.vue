@@ -198,7 +198,7 @@ const spieleBreakpoints = computed(() => {
       </h1>
     </div>
 
-    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center w-full xl:w-[92%] min-[1550px]:w-[88%]! min-[1800px]:w-[84%]! mx-auto">
+    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center w-full xl:w-[92%] mx-auto">
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
         <div
           class="flex flex-col min-w-0">
