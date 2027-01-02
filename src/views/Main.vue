@@ -176,10 +176,12 @@ const newsBreakpoints = computed(() => {
 
 const spieleBreakpoints = computed(() => {
   const anzahl = filteredGames.value.length
+  // Ein einzelnes Spiel nutzt die ganze Breite
+  const zuZweit = anzahl === 1 ? 1 : 2
   return {
     0: { slidesPerView: anschnitt(1, anzahl) },
-    640: { slidesPerView: anschnitt(2, anzahl) },
-    1280: { slidesPerView: 2 },
+    640: { slidesPerView: anschnitt(zuZweit, anzahl) },
+    1280: { slidesPerView: zuZweit },
   }
 })
 </script>
@@ -196,7 +198,7 @@ const spieleBreakpoints = computed(() => {
       </h1>
     </div>
 
-    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center w-full xl:w-[92%] min-[1550px]:w-[82%] mx-auto">
+    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center w-full xl:w-[92%] min-[1550px]:w-[88%]! min-[1800px]:w-[84%]! mx-auto">
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
         <div
           class="flex flex-col min-w-0">
@@ -206,7 +208,7 @@ const spieleBreakpoints = computed(() => {
           </h2>
 
           <div
-            class="relative w-full px-8 [@media(pointer:coarse)]:max-xl:px-0">
+            class="relative w-full px-8 [@media(pointer:coarse)]:max-xl:px-0 xl:flex-1">
             <template v-if="newsCards.length > 0">
               <button
                 aria-label="Vorherige News" class="news-prev [@media(pointer:coarse)]:max-xl:hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 text-[#032650] hover:scale-110 transition-transform cursor-pointer">
@@ -217,7 +219,7 @@ const spieleBreakpoints = computed(() => {
               </button>
 
               <Swiper :modules="modules" :space-between="16" :breakpoints="newsBreakpoints"
-                :navigation="{ prevEl: '.news-prev', nextEl: '.news-next' }" class="w-full h-auto">
+                :navigation="{ prevEl: '.news-prev', nextEl: '.news-next' }" class="w-full h-auto xl:h-full!">
                 <swiper-slide v-for="news in newsCards" :key="news._uid">
                   <router-link :to="getUrl(news.link)" v-editable="news"
                     class="bg-white w-full h-full rounded-xl shadow-sm border border-gray-200 hover:-translate-y-1 hover:shadow-md transition-all flex flex-col overflow-hidden active:scale-95">
@@ -293,7 +295,7 @@ const spieleBreakpoints = computed(() => {
                   <GameCard :date="spiel.datum" :time="spiel.uhrzeit" :home-team="spiel.heim" :away-team="spiel.gast"
                     :homeLogo="spiel.heimLogo" :awayLogo="spiel.gastLogo" :venue="spiel.ort" :home="spiel.heimspiel"
                     :team="spiel.label"
-                    class="shadow-sm border border-gray-200 rounded-xl hover:-translate-y-1 hover:shadow-md transition-all" />
+                    class="rounded-xl shadow-sm hover:-translate-y-1 hover:shadow-md transition-all" />
                 </swiper-slide>
               </swiper>
 

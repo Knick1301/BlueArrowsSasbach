@@ -1,5 +1,8 @@
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue'
+import basLogo from '@/assets/BASlogo.webp'
+
+const props = defineProps<{
   date: string
   /** Ersetzt die Uhrzeit aus dem Datum, leer blendet sie aus */
   time?: string
@@ -12,115 +15,164 @@ defineProps<{
   team: string
 }>()
 
-const formatDate = (dateStr: string) => {
-  const normalized = dateStr.replace(' ', 'T')
-  return new Date(normalized).toLocaleDateString('de-DE', {
-    day: '2-digit',
-    month: '2-digit',
-  })
-}
+const start = computed(() => new Date(props.date.replace(' ', 'T')))
 
-const formatTime = (dateStr: string) => {
-  const normalized = dateStr.replace(' ', 'T')
-  return new Date(normalized).toLocaleTimeString('de-DE', {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
+const tag = computed(() => {
+  const wochentag = start.value.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')
+  const datum = start.value.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })
+  return `${wochentag}, ${datum}`
+})
+
+const uhrzeit = computed(() => {
+  const zeit =
+    props.time ?? start.value.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+  // „13:00“ ist auch ohne „Uhr“ klar, „14 Uhr“ nicht
+  return zeit.includes(':') ? zeit.replace(/\s*Uhr$/, '') : zeit
+})
+
+// Auf schmalen Karten ist nur Platz für den Namen der Halle
+const halle = computed(() => props.venue?.split(',')[0]?.trim())
+
+const teams = computed(() => [
+  { name: props.homeTeam, logo: props.homeLogo },
+  ...(props.awayTeam ? [{ name: props.awayTeam, logo: props.awayLogo }] : []),
+])
 </script>
 
 <template>
-  <div
-    class="bg-white rounded-xl shadow-md h-full flex flex-col p-1.5 3xl:p-3! text-center transition-transform hover:scale-[1.01] border border-gray-50 overflow-hidden"
-  >
-    <div class="shrink-0 relative flex items-start justify-center min-h-[1.5rem]">
-      <span
-        class="inline-block bg-[#eef4ff] text-[#032650] text-[0.8rem] lg:text-xs 3xl:text-sm! font-semibold px-2 py-0.5 3xl:px-3! rounded-full mb-1 border border-[#032650]/10"
-      >
-        {{ team }}
-      </span>
+  <div class="@container h-full">
+    <div class="karte" :class="{ 'ohne-gegner': !awayTeam }">
+      <img :src="basLogo" alt="" class="hintergrund" />
 
-      <span
-        v-if="home"
-        class="absolute top-0 right-0 inline-block bg-[#032650] text-white text-xs 3xl:text-sm! font-bold px-2 py-0.5 3xl:px-3! rounded-full border border-emerald-600/25"
-      >
-        Heim
-      </span>
-    </div>
-
-    <div class="flex-grow flex items-center justify-center gap-1">
-      <div class="flex-1 min-w-0 flex flex-col items-center justify-center">
-        <img
-          v-if="homeLogo"
-          :src="homeLogo"
-          class="vereinslogo object-contain"
-          alt="Home Logo"
-        />
-        <div class="text-[0.85rem] lg:text-sm 3xl:text-base! font-bold mt-0.5 3xl:mt-2! line-clamp-2 leading-tight px-1">
-          {{ homeTeam }}
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <p class="font-extrabold leading-tight text-sm @md:text-base 3xl:text-lg">{{ team }}</p>
+          <p
+            v-if="venue"
+            :title="venue"
+            class="mt-0.5 truncate text-xs @md:text-sm 3xl:text-base text-blue-200"
+          >
+            <span class="@md:hidden">{{ halle }}</span>
+            <span class="hidden @md:inline">{{ venue }}</span>
+          </p>
         </div>
+        <span
+          v-if="home"
+          class="shrink-0 rounded-full bg-white px-2 py-0.5 text-xs 3xl:text-sm font-bold text-[#032650]"
+        >
+          Heim
+        </span>
       </div>
 
-      <div
-        v-if="awayTeam"
-        class="text-[0.8rem] lg:text-sm 3xl:text-base! text-gray-500 font-bold shrink-0"
-      >
-        vs
-      </div>
-
-      <div v-if="awayTeam" class="flex-1 min-w-0 flex flex-col items-center justify-center">
-        <img
-          v-if="awayLogo"
-          :src="awayLogo"
-          class="vereinslogo object-contain"
-          alt="Away Logo"
-        />
-        <div class="text-[0.85rem] lg:text-sm 3xl:text-base! font-bold mt-0.5 3xl:mt-2! line-clamp-2 leading-tight px-1">
-          {{ awayTeam }}
+      <div class="paarung">
+        <div
+          v-for="(eintrag, index) in teams"
+          :key="index"
+          class="min-w-0"
+          :class="index ? 'order-3' : 'order-1'"
+        >
+          <!-- Die Logos der ISHD haben fast alle einen weißen Hintergrund -->
+          <div v-if="eintrag.logo" class="logo">
+            <img :src="eintrag.logo" alt="" class="h-full w-full object-contain" />
+          </div>
+          <p
+            class="line-clamp-2 font-bold leading-tight text-xs @2xs:text-sm @md:text-lg 3xl:text-lg"
+          >
+            {{ eintrag.name }}
+          </p>
         </div>
-      </div>
-    </div>
 
-    <div class="shrink-0 mt-1.5">
-      <hr class="mb-1.5 border-gray-100" />
-      <div class="text-[0.8rem] lg:text-[0.85rem] 3xl:text-base! font-medium text-gray-800 whitespace-nowrap">
-        {{ [formatDate(date), time ?? `${formatTime(date)} Uhr`].filter(Boolean).join(' | ') }}
-      </div>
-      <div
-        v-if="venue"
-        class="text-[0.8rem] lg:text-[0.8rem] 3xl:text-sm! text-gray-500 mt-0.5 truncate w-full font-medium px-1"
-      >
-        {{ venue }}
+        <div class="order-2 self-center whitespace-nowrap">
+          <p
+            v-if="uhrzeit"
+            class="font-extrabold leading-none text-xl @2xs:text-2xl @md:text-3xl 3xl:text-3xl"
+          >
+            {{ uhrzeit }}
+          </p>
+          <p
+            :class="
+              uhrzeit
+                ? 'mt-1 text-xs @2xs:text-sm @md:text-base text-blue-200'
+                : 'font-extrabold text-lg @2xs:text-xl @md:text-2xl'
+            "
+          >
+            {{ tag }}
+          </p>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.vereinslogo {
-  width: 2.25rem;
-  height: 2.25rem;
+.karte {
+  --logo: 3.5rem;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 9.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  color: white;
+  background: linear-gradient(120deg, #032650 0%, #0a3d7c 60%, #1459a8 100%);
 }
 
-@media (min-width: 1024px) {
-  .vereinslogo {
-    width: 2.5rem;
-    height: 2.5rem;
+.hintergrund {
+  position: absolute;
+  z-index: -1;
+  top: -1.25rem;
+  right: -1.25rem;
+  width: 10rem;
+  opacity: 0.14;
+}
+
+.paarung {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* Logos auf einer Höhe, auch wenn nur ein Name zweizeilig ist */
+  align-content: center;
+  align-items: start;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  text-align: center;
+}
+
+.ohne-gegner .paarung {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.logo {
+  width: var(--logo);
+  height: var(--logo);
+  margin: 0 auto 0.25rem;
+  padding: calc(var(--logo) * 0.11);
+  /* Die Ecken eckiger Logos ragen sonst über den Kreis */
+  overflow: hidden;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+@container (min-width: 18rem) {
+  .karte {
+    --logo: 4rem;
+    padding: 0.75rem 0.875rem;
   }
 }
 
-@media (min-width: 1550px) {
-  .vereinslogo {
-    width: 4rem;
-    height: 4rem;
+@container (min-width: 28rem) {
+  .karte {
+    --logo: 5.5rem;
+    padding: 0.875rem 1.125rem;
   }
-}
 
-/* wie die Variante 3xl */
-@media (min-width: 1921px) and (min-height: 1200px) {
-  .vereinslogo {
-    width: 6rem;
-    height: 6rem;
+  .hintergrund {
+    width: 15rem;
+    top: -2.5rem;
   }
 }
 </style>
