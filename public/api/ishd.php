@@ -5,6 +5,8 @@ declare(strict_types=1);
 const ISHD_BASE = 'https://ishd.de';
 const CLUB_SLUG = 'blue-arrows-sasbach';
 const CACHE_TTL = 900;
+// Frühere Saisons ändern sich kaum noch
+const CACHE_TTL_FRUEHER = 7 * 86400;
 const CACHE_DIR = __DIR__ . '/cache';
 const PAGE_LIMIT = 30;
 const MAX_PAGES = 20;
@@ -141,12 +143,13 @@ function writeCache(string $file, array $data): void
     rename($tmp, $file);
 }
 
-function cached(string $key, callable $loader): array
+function cached(string $key, int $season, callable $loader): array
 {
+    $ttl = $season < (int) date('Y') ? CACHE_TTL_FRUEHER : CACHE_TTL;
     $file = CACHE_DIR . '/' . $key . '.json';
     $cachedData = readCache($file);
 
-    if ($cachedData !== null && time() - filemtime($file) < CACHE_TTL) {
+    if ($cachedData !== null && time() - filemtime($file) < $ttl) {
         return [$cachedData, 'HIT'];
     }
 
@@ -155,7 +158,7 @@ function cached(string $key, callable $loader): array
         flock($lock, LOCK_EX);
         clearstatcache(true, $file);
         $cachedData = readCache($file);
-        if ($cachedData !== null && time() - filemtime($file) < CACHE_TTL) {
+        if ($cachedData !== null && time() - filemtime($file) < $ttl) {
             flock($lock, LOCK_UN);
             fclose($lock);
             return [$cachedData, 'HIT'];
@@ -220,7 +223,7 @@ if (!is_dir(CACHE_DIR) && !mkdir(CACHE_DIR, 0755, true) && !is_dir(CACHE_DIR)) {
 
 function loadSchedule(string $team, int $season): array
 {
-    return cached('spielplan_' . $team . '_' . $season, fn () => fetchSchedule($team, $season));
+    return cached('spielplan_' . $team . '_' . $season, $season, fn () => fetchSchedule($team, $season));
 }
 
 [$schedule, $scheduleState] = loadSchedule($team, $season);
@@ -243,7 +246,7 @@ if ($typ === 'spielplan') {
     sendJson(200, $schedule, $scheduleState);
 }
 
-[$tables, $tablesState] = cached('tabelle_' . $team . '_' . $season, fn () => fetchTables($schedule));
+[$tables, $tablesState] = cached('tabelle_' . $team . '_' . $season, $season, fn () => fetchTables($schedule));
 
 if ($tables === null) {
     fail(502, 'ISHD ist gerade nicht erreichbar.');

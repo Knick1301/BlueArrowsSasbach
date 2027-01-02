@@ -25,13 +25,16 @@ const corsHeaders = (request: Request): Record<string, string> => {
   }
 }
 
-const json = (request: Request, status: number, payload: unknown) =>
+// Frühere Saisons ändern sich kaum noch, deshalb eine Woche im Zwischenspeicher
+const json = (request: Request, status: number, payload: unknown, sekunden = 900) =>
   new Response(JSON.stringify(payload), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control':
-        status === 200 ? 'public, max-age=300, s-maxage=900, stale-while-revalidate=86400' : 'no-store',
+        status === 200
+          ? `public, max-age=300, s-maxage=${sekunden}, stale-while-revalidate=86400`
+          : 'no-store',
       ...corsHeaders(request),
     },
   })
@@ -76,8 +79,7 @@ const fetchTables = async (schedule: { season: number; team: string; games: Json
   const leagues = new Map<string, { name: string; code: string }>()
   for (const game of schedule.games) {
     const league = game.league as
-      | { name?: string; code?: string; _links?: { self?: { href?: string } } }
-      | undefined
+      { name?: string; code?: string; _links?: { self?: { href?: string } } } | undefined
     const href = league?._links?.self?.href ?? ''
     if (LEAGUE_PATTERN.test(href) && !leagues.has(href)) {
       leagues.set(href, { name: league?.name ?? '', code: league?.code ?? '' })
@@ -109,10 +111,14 @@ export async function GET(request: Request) {
   const saisonParam = params.get('saison')
 
   if (typ !== 'spielplan' && typ !== 'tabelle') {
-    return json(request, 400, { error: 'Ungültiger Parameter "typ" (erlaubt: spielplan, tabelle).' })
+    return json(request, 400, {
+      error: 'Ungültiger Parameter "typ" (erlaubt: spielplan, tabelle).',
+    })
   }
   if (!TEAM_PATTERN.test(team)) {
-    return json(request, 400, { error: 'Ungültiger Parameter "team" (z. B. 1-herren, 2-schueler).' })
+    return json(request, 400, {
+      error: 'Ungültiger Parameter "team" (z. B. 1-herren, 2-schueler).',
+    })
   }
 
   const currentYear = new Date().getFullYear()
@@ -131,9 +137,10 @@ export async function GET(request: Request) {
     return json(request, 404, { error: 'Diese Saison gibt es bei ISHD nicht.' })
   }
   if (!schedule) return json(request, 502, { error: 'ISHD ist gerade nicht erreichbar.' })
-  if (typ === 'spielplan') return json(request, 200, schedule)
+  const sekunden = schedule.season < currentYear ? 7 * 86400 : 900
+  if (typ === 'spielplan') return json(request, 200, schedule, sekunden)
 
   const tables = await fetchTables(schedule)
   if (!tables) return json(request, 502, { error: 'ISHD ist gerade nicht erreichbar.' })
-  return json(request, 200, tables)
+  return json(request, 200, tables, sekunden)
 }

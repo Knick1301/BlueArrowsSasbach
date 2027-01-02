@@ -64,7 +64,7 @@ public/api/ishd.php  ISHD-Proxy für den PHP-Webhoster, mit Datei-Cache in publi
 - **`api/ishd.ts` und `public/api/ishd.php` sind zwei Implementierungen derselben Schnittstelle.** Änderungen an Parametern, Validierung (`TEAM_PATTERN`), erlaubten Origins (`ALLOWED_ORIGINS`) oder am Antwortformat immer in **beiden** Dateien nachziehen.
 - Im Dev-Server stellt ein Vite-Plugin (`ishdDevApi` in `vite.config.ts`) `/api/ishd` aus `api/ishd.ts` bereit.
 - Ohne `saison` gilt das aktuelle Jahr. Kennt ISHD die Saison noch nicht (404, ab Neujahr), liefert der Proxy die vom Vorjahr.
-- Die Tabelle fragt die aktuelle und die letzten drei Saisons einzeln ab (`useIshdTables`). Vorausgewählt ist immer die aktuelle, auch ohne Tabelle; frühere Jahre stehen nur mit Tabelle zur Auswahl. Die Auswahl gilt auch für den Spielplan, „Nächstes Spiel“ und „Letztes Ergebnis“ bleiben bei der aktuellen Saison.
+- Die Tabelle fragt die aktuelle und die letzten drei Saisons einzeln ab (`useIshdTables`). Vorausgewählt ist immer die aktuelle, auch ohne Tabelle; frühere Jahre stehen sofort zur Auswahl und fallen weg, wenn sie keine Tabelle haben. Mit dem Team-Feld `kein_spielbetrieb` gibt es nur die früheren Jahre und statt „Nächstes Spiel“ einen Hinweis; ohne frühere Jahre entfallen Spielplan und Tabelle. Frühere Saisons speichert der Proxy eine Woche zwischen. Die Auswahl gilt auch für den Spielplan, „Nächstes Spiel“ und „Letztes Ergebnis“ bleiben bei der aktuellen Saison.
 - Eigene Vereins-ID bei ISHD: `OUR_CLUB_ID = 116` (`src/utils/ishd.ts`).
 - `useIshd.ts` dedupliziert parallele Anfragen über eine Map; fehlgeschlagene Anfragen werden wieder entfernt.
 

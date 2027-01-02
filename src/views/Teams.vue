@@ -79,7 +79,12 @@ const ishdTeam = computed(() => {
 })
 
 const schedule = useIshdSchedule(ishdTeam)
-const tables = useIshdTables(ishdTeam)
+const keinSpielbetrieb = computed(() => story?.value?.content?.kein_spielbetrieb === true)
+const tables = useIshdTables(ishdTeam, keinSpielbetrieb)
+// Ohne Spielbetrieb nur, wenn es frühere Saisons gibt
+const zeigtSaisons = computed(
+  () => !!ishdTeam.value && (!keinSpielbetrieb.value || tables.seasons.value.length > 0),
+)
 
 const games = computed(() => schedule.data.value?.games ?? [])
 
@@ -276,12 +281,16 @@ const kaderGruppen = computed(() =>
             </router-link>
           </div>
 
-          <NaechstesSpiel v-if="ishdTeam" :game="nextGame" />
+          <NaechstesSpiel
+            v-if="ishdTeam || keinSpielbetrieb"
+            :game="nextGame"
+            :kein-spielbetrieb="keinSpielbetrieb"
+          />
           <LetztesErgebnis v-if="lastGame" :game="lastGame" />
         </div>
       </div>
 
-      <template v-if="ishdTeam">
+      <template v-if="zeigtSaisons">
         <div class="order-2 xl:order-3 xl:col-span-3">
           <IshdSpielplan
             v-model:season="tables.season.value"

@@ -19,9 +19,9 @@ const mitSaisons = (saisons: Record<number, number>) =>
     }),
   )
 
-const lade = async (team = ref<string | undefined>('1-herren')) => {
+const lade = async (team = ref<string | undefined>('1-herren'), nurFruehere = false) => {
   const { useIshdTables } = await import('../useIshd')
-  const ergebnis = effectScope().run(() => useIshdTables(team))!
+  const ergebnis = effectScope().run(() => useIshdTables(team, nurFruehere))!
   await flushPromises()
   return ergebnis
 }
@@ -47,6 +47,28 @@ describe('useIshdTables', () => {
 
     season.value = 2025
     expect(tables.value[0]?.league.name).toBe('Liga 2025')
+  })
+
+  it('bietet die Jahre schon an, bevor ISHD geantwortet hat', async () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    const { seasons, season, loading } = await lade()
+    expect(seasons.value).toEqual([2027, 2026, 2025, 2024])
+    expect(season.value).toBe(2027)
+    expect(loading.value).toBe(true)
+  })
+
+  it('beginnt ohne Spielbetrieb mit der letzten gespielten Saison', async () => {
+    mitSaisons({ 2027: 1, 2026: 0, 2025: 1, 2024: 1 })
+    const { seasons, season, tables } = await lade(undefined, true)
+    expect(seasons.value).toEqual([2025, 2024])
+    expect(season.value).toBe(2025)
+    expect(tables.value).toHaveLength(1)
+  })
+
+  it('bietet ohne Spielbetrieb und ohne frühere Saisons nichts an', async () => {
+    mitSaisons({ 2027: 0, 2026: 0, 2025: 0, 2024: 404 })
+    const { seasons } = await lade(undefined, true)
+    expect(seasons.value).toEqual([])
   })
 
   it('startet auch ohne Tabelle mit der aktuellen Saison', async () => {

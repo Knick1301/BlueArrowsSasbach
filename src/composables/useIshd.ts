@@ -64,52 +64,67 @@ export const useIshdSchedule = (
 
 const FRUEHERE_SAISONS = 3
 
-// Tabellen der aktuellen und der letzten Saisons. Die aktuelle steht immer zur Auswahl und ist
-// vorausgewählt, auch wenn sie noch keine Tabelle hat, frühere Jahre nur mit Tabelle.
-export const useIshdTables = (team: MaybeRefOrGetter<string | undefined>) => {
+type Saisonstand = IshdTables | 'fehler'
+
+// Tabellen der aktuellen und der letzten Saisons. Die Jahre stehen sofort zur Auswahl. Stellt sich
+// heraus, dass es zu einem früheren keine Tabelle gibt, fällt es wieder weg. Die aktuelle Saison
+// bleibt immer und ist vorausgewählt.
+// Mit nurFruehere (Team ohne Spielbetrieb) fehlt die aktuelle. Die Auswahl bleibt dann leer, bis
+// feststeht, welche Jahre es gibt, und beginnt mit dem neuesten davon.
+export const useIshdTables = (
+  team: MaybeRefOrGetter<string | undefined>,
+  nurFruehere: MaybeRefOrGetter<boolean> = false,
+) => {
   const jahr = new Date().getFullYear()
-  const alle = shallowRef<IshdTables[]>([])
+  const jahre = Array.from({ length: FRUEHERE_SAISONS + 1 }, (_, i) => jahr - i)
+  const stand = shallowRef<Partial<Record<number, Saisonstand>>>({})
   const season = ref(jahr)
-  const loading = ref(false)
-  const error = ref<string | null>(null)
+  const fertig = ref(false)
+
+  const mitTabelle = (saison: number) => {
+    const eintrag = stand.value[saison]
+    return typeof eintrag === 'object' && eintrag.tables.length > 0
+  }
 
   watchEffect(async () => {
     const current = toValue(team)
-    alle.value = []
+    const ohneAktuelle = toValue(nurFruehere)
+    const nochAktuell = () => toValue(team) === current && toValue(nurFruehere) === ohneAktuelle
+    stand.value = {}
     season.value = jahr
-    error.value = null
-    loading.value = !!current
+    fertig.value = false
     if (!current) return
 
-    const lade = (saison: number) => request<IshdTables>('tabelle', current, saison)
-
-    // Erst die aktuelle Saison, damit sie nicht auf die alten warten muss
-    const [aktuelle] = await Promise.allSettled([lade(jahr)])
-    if (toValue(team) !== current) return
-    if (aktuelle.status === 'fulfilled') alle.value = [aktuelle.value]
-    // 404: ISHD hat die Saison noch nicht angelegt
-    else if (aktuelle.reason?.status !== 404)
-      error.value = 'Daten von ISHD konnten nicht geladen werden.'
-    loading.value = false
-
-    const fruehere = await Promise.allSettled(
-      Array.from({ length: FRUEHERE_SAISONS }, (_, i) => lade(jahr - 1 - i)),
+    await Promise.all(
+      jahre
+        .filter((saison) => saison !== jahr || !ohneAktuelle)
+        .map(async (saison) => {
+          const eintrag = await request<IshdTables>('tabelle', current, saison).catch(
+            (e): Saisonstand =>
+              // 404: ISHD hat die Saison nicht angelegt
+              e?.status === 404 ? { season: saison, team: current, tables: [] } : 'fehler',
+          )
+          if (nochAktuell()) stand.value = { ...stand.value, [saison]: eintrag }
+        }),
     )
-    if (toValue(team) !== current) return
-    alle.value = [
-      ...alle.value,
-      ...fruehere.flatMap((antwort) =>
-        antwort.status === 'fulfilled' && antwort.value.tables.length ? [antwort.value] : [],
-      ),
-    ]
+    if (!nochAktuell()) return
+    if (ohneAktuelle) season.value = jahre.find(mitTabelle) ?? jahr
+    fertig.value = true
   })
 
-  const seasons = computed(() => [
-    jahr,
-    ...alle.value.map((eintrag) => eintrag.season).filter((saison) => saison !== jahr),
-  ])
-  const tables = computed(
-    () => alle.value.find((eintrag) => eintrag.season === season.value)?.tables ?? [],
+  const seasons = computed(() => {
+    if (toValue(nurFruehere)) return fertig.value ? jahre.filter(mitTabelle) : []
+    if (!toValue(team)) return [jahr]
+    return jahre.filter(
+      (saison) =>
+        saison === jahr || saison === season.value || !stand.value[saison] || mitTabelle(saison),
+    )
+  })
+  const gewaehlt = computed(() => stand.value[season.value])
+  const tables = computed(() => (typeof gewaehlt.value === 'object' ? gewaehlt.value.tables : []))
+  const loading = computed(() => !!toValue(team) && !gewaehlt.value && !fertig.value)
+  const error = computed(() =>
+    gewaehlt.value === 'fehler' ? 'Daten von ISHD konnten nicht geladen werden.' : null,
   )
 
   return { tables, seasons, season, loading, error }

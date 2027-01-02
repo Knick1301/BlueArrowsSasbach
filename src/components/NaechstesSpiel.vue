@@ -2,13 +2,19 @@
 import type { IshdGame } from '@/types/ishd'
 import { formatGameDate, isHomeGame, logoUrl, opponent } from '@/utils/ishd'
 
-defineProps<{ game: IshdGame | null }>()
+defineProps<{
+  game: IshdGame | null
+  /** Team spielt diese Saison nicht in der Liga */
+  keinSpielbetrieb?: boolean
+}>()
 </script>
 
 <template>
   <div class="bg-[#032650] text-white rounded-xl shadow-sm p-5 flex flex-col gap-3">
     <div class="flex items-center justify-between gap-3">
-      <span class="text-xs font-bold uppercase tracking-widest text-blue-200">Nächstes Spiel</span>
+      <span class="text-xs font-bold uppercase tracking-widest text-blue-200">
+        {{ keinSpielbetrieb && !game ? 'Spielbetrieb' : 'Nächstes Spiel' }}
+      </span>
       <span
         v-if="game"
         class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
@@ -48,6 +54,12 @@ defineProps<{ game: IshdGame | null }>()
       </a>
     </template>
 
-    <p v-else class="text-sm font-medium text-gray-300">Aktuell ist kein Spiel angesetzt.</p>
+    <p v-else class="text-sm font-medium text-gray-300">
+      {{
+        keinSpielbetrieb
+          ? 'In dieser Saison kein Spielbetrieb.'
+          : 'Aktuell ist kein Spiel angesetzt.'
+      }}
+    </p>
   </div>
 </template>
