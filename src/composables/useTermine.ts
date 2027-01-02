@@ -47,6 +47,8 @@ export interface SpielEintrag {
   gastLogo?: string
   ort?: string
   heimspiel: boolean
+  /** Slug der Teamseite, auf der das Spiel auch stehen soll, z. B. „schueler“ */
+  team?: string
 }
 
 // Arten von Terminen, die als Spiel zählen. Andere zählen nur mit „vs.“ im Titel.
@@ -261,6 +263,7 @@ const spielAusTermin = (raw: RawDate, index: number): SpielEintrag | null => {
     datum,
     uhrzeit: uhrzeitText(raw),
     ort: feld(raw, 'location'),
+    team: feld(raw, 'team'),
     ...(teams ?? {
       heim: titel,
       heimLogo: bild ? resizeImage(bild, 200) : basLogo,
@@ -274,6 +277,12 @@ export const ladeSpieleAusTerminen = async (): Promise<SpielEintrag[]> => {
   const { dates } = await ladeDates(useStoryblokApi(), 'aktuelles/termine', 'termine')
   return dates.map(spielAusTermin).filter((spiel): spiel is SpielEintrag => spiel !== null)
 }
+
+/** Nächstes Spiel eines Teams aus den allgemeinen Terminen, dort unter „Team“ ausgewählt */
+export const ladeTeamSpiel = async (teamSlug: string): Promise<SpielEintrag | null> =>
+  (await ladeSpieleAusTerminen())
+    .filter(({ team }) => team === teamSlug)
+    .sort((a, b) => a.start.getTime() - b.start.getTime())[0] ?? null
 
 export const ladeTermine = async (): Promise<TerminEintrag[]> => {
   const storyblokApi = useStoryblokApi()

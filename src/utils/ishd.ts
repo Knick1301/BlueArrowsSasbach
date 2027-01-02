@@ -64,10 +64,18 @@ export const ishdTeamsFromStories = (stories: TeamStory[]) =>
     return [{ ishdTeam: ishdTeam.trim(), label: story.name, teamPath: `/${story.full_slug}` }]
   })
 
+export const formatDay = (date: Date) => {
+  const weekday = date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')
+  const day = date.toLocaleDateString('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+  return `${weekday}, ${day}`
+}
+
 export const formatGameDate = (game: IshdGame) => {
   const date = gameDate(game)
-  const weekday = date.toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '')
-  const day = date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
   const time = date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
-  return `${weekday}, ${day} · ${time} Uhr`
+  return `${formatDay(date)} · ${time} Uhr`
 }

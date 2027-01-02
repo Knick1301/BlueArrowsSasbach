@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ladeSpieleAusTerminen, ladeTermine } from '../useTermine'
+import { ladeSpieleAusTerminen, ladeTeamSpiel, ladeTermine } from '../useTermine'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn<(pfad: string) => Promise<unknown>>() }))
 
@@ -192,5 +192,19 @@ describe('ladeSpieleAusTerminen', () => {
   it('bleibt leer, wenn die Story fehlt', async () => {
     mitStories({})
     expect(await ladeSpieleAusTerminen()).toEqual([])
+  })
+})
+
+describe('ladeTeamSpiel', () => {
+  it('nimmt das früheste kommende Spiel des ausgewählten Teams', async () => {
+    mitTerminen(
+      { ...turnier, title: 'Später', team: 'schueler', date: '2027-08-01 10:00' },
+      { ...turnier, title: 'Früher', team: 'schueler' },
+      { ...turnier, title: 'Vorbei', team: 'schueler', date: '2027-06-01 10:00' },
+      { ...turnier, title: 'Anderes Team', team: 'jugend', date: '2027-07-02 10:00' },
+      { ...turnier, title: 'Ohne Team', team: '', date: '2027-07-02 10:00' },
+    )
+    expect((await ladeTeamSpiel('schueler'))?.heim).toBe('Früher')
+    expect(await ladeTeamSpiel('herren')).toBeNull()
   })
 })

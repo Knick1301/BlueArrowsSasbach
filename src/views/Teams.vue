@@ -11,6 +11,7 @@ import NaechstesSpiel from '@/components/NaechstesSpiel.vue'
 import LetztesErgebnis from '@/components/LetztesErgebnis.vue'
 import { useIshdSchedule, useIshdTables } from '@/composables/useIshd'
 import { gameDate, isPlayed, isUpcoming } from '@/utils/ishd'
+import { ladeTeamSpiel } from '@/composables/useTermine'
 import { useLightbox } from '@/composables/useLightbox'
 import { getTeamTrainings } from '@/utils/trainings'
 import { imageSize, imageSrcset, resizeImage } from '@/utils/methods.ts'
@@ -28,7 +29,10 @@ try {
 
 setPageMeta({ title: story?.value?.content.title ?? 'Team' })
 
-const trainings = await getTeamTrainings(teamSlug.value)
+const [trainings, terminSpiel] = await Promise.all([
+  getTeamTrainings(teamSlug.value),
+  ladeTeamSpiel(teamSlug.value),
+])
 
 interface TrainerBlok {
   _uid: string
@@ -104,6 +108,13 @@ const nextGame = computed(
     games.value
       .filter((game) => isUpcoming(game))
       .sort((a, b) => gameDate(a).getTime() - gameDate(b).getTime())[0] ?? null,
+)
+
+// Freundschaftsspiele und Turniere aus den Terminen nur, wenn sie vor dem nächsten Ligaspiel sind
+const naechsterTermin = computed(() =>
+  terminSpiel && (!nextGame.value || terminSpiel.start < gameDate(nextGame.value))
+    ? terminSpiel
+    : null,
 )
 
 const lastGame = computed(
@@ -282,8 +293,9 @@ const kaderGruppen = computed(() =>
           </div>
 
           <NaechstesSpiel
-            v-if="ishdTeam || keinSpielbetrieb"
+            v-if="ishdTeam || keinSpielbetrieb || naechsterTermin"
             :game="nextGame"
+            :termin="naechsterTermin"
             :kein-spielbetrieb="keinSpielbetrieb"
           />
           <LetztesErgebnis v-if="lastGame" :game="lastGame" />
