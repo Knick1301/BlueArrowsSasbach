@@ -196,7 +196,7 @@ const spieleBreakpoints = computed(() => {
       </h1>
     </div>
 
-    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center w-full xl:w-[92%] min-[1550px]:w-[82%] mx-auto">
+    <div class="p-6 pt-0 flex-grow flex flex-col 3xl:justify-center w-full xl:w-[92%] min-[1550px]:w-[84%]! min-[1800px]:w-[76%]! mx-auto">
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
         <div
           class="flex flex-col min-w-0">
@@ -206,7 +206,7 @@ const spieleBreakpoints = computed(() => {
           </h2>
 
           <div
-            class="relative w-full px-8 [@media(pointer:coarse)]:max-xl:px-0">
+            class="relative w-full px-8 [@media(pointer:coarse)]:max-xl:px-0 xl:flex-1">
             <template v-if="newsCards.length > 0">
               <button
                 aria-label="Vorherige News" class="news-prev [@media(pointer:coarse)]:max-xl:hidden absolute left-0 top-1/2 -translate-y-1/2 z-10 text-[#032650] hover:scale-110 transition-transform cursor-pointer">
@@ -217,7 +217,7 @@ const spieleBreakpoints = computed(() => {
               </button>
 
               <Swiper :modules="modules" :space-between="16" :breakpoints="newsBreakpoints"
-                :navigation="{ prevEl: '.news-prev', nextEl: '.news-next' }" class="w-full h-auto">
+                :navigation="{ prevEl: '.news-prev', nextEl: '.news-next' }" class="w-full h-auto xl:h-full!">
                 <swiper-slide v-for="news in newsCards" :key="news._uid">
                   <router-link :to="getUrl(news.link)" v-editable="news"
                     class="bg-white w-full h-full rounded-xl shadow-sm border border-gray-200 hover:-translate-y-1 hover:shadow-md transition-all flex flex-col overflow-hidden active:scale-95">
